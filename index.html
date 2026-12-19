@@ -1,0 +1,1973 @@
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#FFFFFF" id="meta-theme-color">
+<title>Дневник социальных ритмов (SRM)</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg:#F3F6FA; --surface:#FFFFFF; --surface-subtle:#F8FAFC; --surface-muted:#EEF2F6;
+    --border:#DCE3EC; --border-strong:#C5D0DE;
+    --text:#0F172A; --text-secondary:#475569; --text-muted:#64748B; --header-bg:#FFFFFF;
+    --accent:#0F766E; --accent-hover:#0B5D56; --accent-soft:#CCFBF1; --accent-ink:#115E59; --accent-contrast:#FFFFFF;
+
+    --zone-sleep:#1E40AF; --zone-sleep-soft:#DBEAFE; --zone-sleep-ink:#1E3A8A;
+    --zone-morning:#D97706; --zone-morning-soft:#FEF3C7; --zone-morning-ink:#92400E;
+    --zone-day:#0284C7; --zone-day-soft:#E0F2FE; --zone-day-ink:#075985;
+    --zone-evening:#BE123C; --zone-evening-soft:#FFE4E6; --zone-evening-ink:#9F1239;
+    --zone-custom:#047857; --zone-custom-soft:#D1FAE5; --zone-custom-ink:#065F46;
+
+    --hit:#059669; --hit-bg:#ECFDF5; --hit-border:#A7F3D0; --hit-ink:#065F46;
+    --miss:#D97706; --miss-bg:#FFFBEB; --miss-border:#FDE68A; --miss-ink:#92400E;
+    --na-bg:#F1F5F9; --na-ink:#475569; --empty-ink:#CBD5E1;
+    --danger:#DC2626; --danger-bg:#FEF2F2; --danger-border:#FECACA;
+
+    --banner-info-bg:#E0F2FE; --banner-info-border:#BAE6FD; --banner-info-ink:#075985;
+    --banner-demo-bg:#FEF3C7; --banner-demo-border:#FCD34D; --banner-demo-ink:#92400E;
+
+    --chart-night-bg:#EFF6FF; --chart-grid:#E2E8F0; --chart-grid-strong:#CBD5E1; --chart-midnight:#94A3B8;
+    --chart-axis:#64748B; --chart-label:#334155; --chart-dot-stroke:#FFFFFF; --chart-dot-stroke-miss:#0F172A;
+    --chart-sleep-bar:#3B82F6; --chart-nap-bar:#0EA5E9; --chart-mood-line:#0F766E;
+    --chart-energy-line:#0284C7; --chart-anxiety-line:#BE123C; --chart-bar-empty:#CBD5E1;
+
+    --safe-top:calc(env(safe-area-inset-top, 0px) + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
+    --safe-bottom:calc(env(safe-area-inset-bottom, 0px) + var(--tg-safe-area-inset-bottom, 0px));
+    --safe-left:env(safe-area-inset-left, 0px); --safe-right:env(safe-area-inset-right, 0px);
+    --tabbar-h:60px; --toast-bg:#0F172A; --toast-ink:#FFFFFF;
+    --radius:10px; --radius-sm:7px; --radius-lg:14px;
+    --shadow-sm:0 1px 2px rgba(15,23,42,.05); --shadow:0 6px 20px rgba(15,23,42,.12);
+    --font:"Inter","Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,"Roboto","Helvetica Neue",Arial,sans-serif;
+  }
+  [data-theme="dark"] {
+    --bg:#11161E; --surface:#18202B; --surface-subtle:#1E2836; --surface-muted:#253142;
+    --border:#2F3E52; --border-strong:#41546D;
+    --text:#E6ECF3; --text-secondary:#B1C0D2; --text-muted:#8B9DB3; --header-bg:#18202B;
+    --accent:#38A39A; --accent-hover:#49B6AD; --accent-soft:#163836; --accent-ink:#7CE0D7; --accent-contrast:#0C1A19;
+
+    --zone-sleep:#6FA4EA; --zone-sleep-soft:#1C2B42; --zone-sleep-ink:#BDD8FB;
+    --zone-morning:#E0A44E; --zone-morning-soft:#332717; --zone-morning-ink:#F5D59E;
+    --zone-day:#5BB8E8; --zone-day-soft:#172D3D; --zone-day-ink:#B4E2F9;
+    --zone-evening:#DE7E91; --zone-evening-soft:#352028; --zone-evening-ink:#F7C3CD;
+    --zone-custom:#54BD92; --zone-custom-soft:#173129; --zone-custom-ink:#AEE8CE;
+
+    --hit:#52C490; --hit-bg:#152E25; --hit-border:#285C47; --hit-ink:#9DE5C2;
+    --miss:#E2A853; --miss-bg:#332716; --miss-border:#634923; --miss-ink:#F5D39D;
+    --na-bg:#232D3B; --na-ink:#95A6BA; --empty-ink:#47586E;
+    --danger:#E07474; --danger-bg:#361E21; --danger-border:#6B363B;
+
+    --banner-info-bg:#182C3D; --banner-info-border:#2B4C66; --banner-info-ink:#B5DCF7;
+    --banner-demo-bg:#332817; --banner-demo-border:#614A24; --banner-demo-ink:#F5D39D;
+
+    --chart-night-bg:rgba(96,148,224,.11); --chart-grid:#273445; --chart-grid-strong:#3E5168; --chart-midnight:#6C8098;
+    --chart-axis:#95A6BA; --chart-label:#D5E0EC; --chart-dot-stroke:#18202B; --chart-dot-stroke-miss:#E6ECF3;
+    --chart-sleep-bar:#6FA4EA; --chart-nap-bar:#5BB8E8; --chart-mood-line:#4DBEB4;
+    --chart-energy-line:#5BB8E8; --chart-anxiety-line:#E07D91; --chart-bar-empty:#3A4A5E;
+
+    --toast-bg:#E6ECF3; --toast-ink:#11161E;
+    --shadow-sm:0 1px 2px rgba(0,0,0,.28); --shadow:0 10px 28px rgba(0,0,0,.52);
+  }
+  [data-theme="warm"] {
+    --bg:#F6F3EC; --surface:#FFFDF8; --surface-subtle:#F9F5EE; --surface-muted:#EFEAE0;
+    --border:#DED6C8; --border-strong:#C7BCAE;
+    --text:#1F1B16; --text-secondary:#534A40; --text-muted:#6F6457; --header-bg:#FFFDF8;
+    --chart-night-bg:rgba(30,64,175,.06); --chart-grid:#E4DCCE; --chart-grid-strong:#CBBFA9;
+    --chart-axis:#6F6457; --chart-label:#3A332B; --chart-dot-stroke:#FFFDF8; --chart-bar-empty:#D0C5B4;
+  }
+  [data-theme="contrast"] {
+    --bg:#FFFFFF; --surface:#FFFFFF; --surface-subtle:#F4F4F5; --surface-muted:#E4E4E7;
+    --border:#1E293B; --border-strong:#0F172A;
+    --text:#000000; --text-secondary:#1E293B; --text-muted:#334155; --header-bg:#FFFFFF;
+    --chart-grid:#94A3B8; --chart-grid-strong:#0F172A; --chart-axis:#0F172A;
+    --chart-label:#000000; --chart-bar-empty:#94A3B8; --empty-ink:#64748B; --danger-border:#DC2626;
+  }
+
+  *,*::before,*::after { box-sizing:border-box; }
+  html,body { margin:0; padding:0; font-family:var(--font); background:var(--bg); color:var(--text); line-height:1.45; -webkit-font-smoothing:antialiased; }
+  body { min-height:var(--tg-viewport-stable-height,100dvh); overflow-x:clip; }
+  button,input,select,textarea { font-family:inherit; color:inherit; }
+  button { cursor:pointer; }
+  button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .num { font-variant-numeric:tabular-nums; }
+  .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+
+  .topbar { position:sticky; top:0; z-index:40; background:var(--header-bg); border-bottom:1px solid var(--border); padding:var(--safe-top) var(--safe-right) 0 var(--safe-left); }
+  .topbar-inner { max-width:1260px; margin:0 auto; padding:11px 20px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+  .brand { display:flex; align-items:center; gap:12px; min-width:0; }
+  .brand-mark { width:36px; height:36px; border-radius:10px; background:var(--accent); color:var(--accent-contrast); display:grid; place-items:center; flex-shrink:0; }
+  .brand-title { margin:0; font-size:17px; font-weight:700; letter-spacing:-.015em; line-height:1.2; }
+  .brand-sub { margin:2px 0 0; font-size:12.5px; color:var(--text-muted); }
+  .topbar-controls { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+
+  .seg { display:inline-flex; background:var(--surface-muted); border:1px solid var(--border); border-radius:8px; padding:2px; }
+  .seg button { border:0; background:transparent; padding:5px 11px; border-radius:6px; font-size:13px; font-weight:600; color:var(--text-secondary); white-space:nowrap; transition:background .15s,color .15s; }
+  .seg button.active { background:var(--surface); color:var(--accent-ink); box-shadow:var(--shadow-sm); }
+
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; border:1px solid var(--border-strong); background:var(--surface); color:var(--text); padding:6px 12px; border-radius:8px; font-size:13px; font-weight:600; white-space:nowrap; transition:background .15s,border-color .15s; }
+  .btn:hover { background:var(--surface-subtle); }
+  .btn-primary { background:var(--accent); border-color:var(--accent); color:var(--accent-contrast); }
+  .btn-primary:hover { background:var(--accent-hover); border-color:var(--accent-hover); }
+  .btn-ghost { border-color:transparent; background:transparent; color:var(--text-secondary); }
+  .btn-ghost:hover { background:var(--surface-muted); color:var(--text); }
+  .btn-danger { color:var(--danger); border-color:var(--danger-border); background:var(--surface); }
+  .btn-danger:hover { background:var(--danger-bg); }
+  .btn-sm { padding:4px 9px; font-size:12.5px; border-radius:6px; }
+  .btn-icon { padding:6px; width:32px; height:32px; }
+
+  .tabs-bar { background:var(--header-bg); border-bottom:1px solid var(--border); padding:0 var(--safe-right) 0 var(--safe-left); }
+  .tabs-inner { max-width:1260px; margin:0 auto; padding:0 20px; display:flex; align-items:center; justify-content:space-between; gap:12px; overflow-x:auto; }
+  .tabs { display:flex; gap:4px; }
+  .tab { display:inline-flex; align-items:center; gap:7px; border:0; background:transparent; padding:11px 14px; font-size:13.5px; font-weight:600; color:var(--text-secondary); border-bottom:2.5px solid transparent; white-space:nowrap; transition:color .15s,border-color .15s; }
+  .tab:hover { color:var(--text); }
+  .tab.active { color:var(--accent-ink); border-bottom-color:var(--accent); }
+  .save-note { font-size:12px; color:var(--text-muted); white-space:nowrap; padding:6px 0; }
+  .save-note.is-saved { color:var(--hit-ink); }
+  .save-note.is-error { color:var(--danger); }
+  .mobile-sync-row,.mobile-tabbar { display:none; }
+
+  .container { max-width:1260px; margin:0 auto; padding:18px max(20px,var(--safe-right)) calc(56px + var(--safe-bottom)) max(20px,var(--safe-left)); }
+  .view { display:none; }
+  .view.active { display:block; }
+
+  .date-bar { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-bottom:18px; padding-bottom:14px; border-bottom:1px solid var(--border); }
+  .date-nav { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .date-label { font-size:18.5px; font-weight:700; letter-spacing:-.015em; min-width:210px; }
+  .date-input { border:1px solid var(--border-strong); background:var(--surface); border-radius:8px; padding:5px 9px; font-size:13px; font-weight:500; color-scheme:light dark; }
+  .day-strip { display:flex; gap:6px; flex-wrap:wrap; }
+  .day-chip { display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:48px; padding:5px 7px; border-radius:8px; border:1px solid var(--border); background:var(--surface); font-size:12px; color:var(--text-secondary); }
+  .day-chip .dw { font-weight:600; font-size:11px; }
+  .day-chip .dn { font-weight:700; font-size:14px; color:var(--text); margin-top:1px; }
+  .day-chip .dp { width:24px; height:4px; border-radius:2px; margin-top:4px; background:var(--surface-muted); overflow:hidden; }
+  .day-chip .dp > span { display:block; height:100%; background:var(--accent); border-radius:2px; }
+  .day-chip.active { background:var(--accent); border-color:var(--accent); color:var(--accent-contrast); }
+  .day-chip.active .dn { color:var(--accent-contrast); }
+  .day-chip.active .dp { background:rgba(255,255,255,.28); }
+  .day-chip.active .dp > span { background:var(--accent-contrast); }
+  .day-chip.is-today:not(.active) { border-color:var(--accent); }
+
+  .banner { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:12px 16px; border-radius:var(--radius); background:var(--banner-info-bg); border:1px solid var(--banner-info-border); color:var(--banner-info-ink); font-size:13.5px; margin-bottom:18px; }
+  .banner.demo-active { background:var(--banner-demo-bg); border-color:var(--banner-demo-border); color:var(--banner-demo-ink); }
+  .banner-actions { display:flex; gap:8px; flex-wrap:wrap; }
+
+  .day-layout { display:grid; grid-template-columns:minmax(0,1fr) 338px; gap:22px; align-items:start; }
+  @media (max-width:1000px) { .day-layout { grid-template-columns:1fr; } }
+
+  .zone-section { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); margin-bottom:16px; overflow:hidden; }
+  .zone-header { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 16px; border-bottom:1px solid var(--border); border-left:4px solid var(--zone-color,var(--accent)); background:var(--zone-bg,var(--surface-subtle)); }
+  .zone-title { margin:0; font-size:14px; font-weight:700; color:var(--zone-ink,var(--text)); }
+  .zone-meta { font-size:12px; color:var(--zone-ink,var(--text-muted)); font-weight:600; white-space:nowrap; }
+
+  .act-row { padding:12px 16px; border-bottom:1px solid var(--border); }
+  .act-row:last-child { border-bottom:0; }
+  .act-row.status-done { background:var(--surface); box-shadow:inset 3px 0 0 var(--zone-color,var(--accent)); }
+  .act-row.status-na { background:var(--surface-subtle); opacity:.88; }
+  .act-main { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .act-info { display:flex; align-items:flex-start; gap:10px; min-width:220px; flex:1; }
+  .act-idx { min-width:28px; height:24px; padding:0 5px; border-radius:6px; display:grid; place-items:center; font-size:12px; font-weight:700; background:var(--surface-muted); color:var(--text-secondary); flex-shrink:0; margin-top:1px; }
+  .act-row.status-done .act-idx { background:var(--zone-bg); color:var(--zone-ink); }
+  .act-name-wrap { min-width:0; flex:1; }
+  .act-name { font-size:14px; font-weight:600; color:var(--text); display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+  .act-name-input { font-size:14px; font-weight:600; border:1px dashed var(--border-strong); border-radius:6px; padding:3px 8px; background:var(--surface); width:100%; max-width:390px; }
+  .act-name-input:focus { outline:none; border-style:solid; border-color:var(--accent); }
+  .anchor-tag { font-size:11px; font-weight:700; color:var(--accent-ink); background:var(--accent-soft); padding:1px 7px; border-radius:99px; white-space:nowrap; }
+  .act-hint { font-size:12px; color:var(--text-muted); margin-top:2px; }
+
+  .act-toggle { display:inline-flex; border:1px solid var(--border-strong); border-radius:7px; overflow:hidden; background:var(--surface); flex-shrink:0; }
+  .act-toggle button { border:0; background:transparent; padding:5px 11px; font-size:12.5px; font-weight:600; color:var(--text-secondary); white-space:nowrap; }
+  .act-toggle button + button { border-left:1px solid var(--border); }
+  .act-toggle button.active-na { background:var(--na-bg); color:var(--na-ink); }
+  .act-toggle button.active-yes { background:var(--accent); color:var(--accent-contrast); }
+
+  .act-details { margin-top:11px; padding-top:11px; border-top:1px dashed var(--border); display:flex; flex-direction:column; gap:10px; }
+  .time-row { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  .time-group { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .time-input { border:1px solid var(--border-strong); border-radius:7px; padding:5px 8px; font-size:14px; font-weight:600; background:var(--surface); width:108px; color-scheme:light dark; }
+  .time-input:focus,.num-input:focus { outline:2px solid var(--accent-soft); border-color:var(--accent); }
+  .num-input { border:1px solid var(--border-strong); border-radius:7px; padding:5px 8px; font-size:13.5px; font-weight:600; background:var(--surface); width:78px; }
+  .nudge { border:1px solid var(--border); background:var(--surface-subtle); border-radius:6px; padding:4px 8px; font-size:12px; font-weight:600; color:var(--text-secondary); white-space:nowrap; }
+  .nudge:hover { background:var(--surface-muted); color:var(--text); }
+
+  .sub-duration { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:8px 11px; border-radius:8px; background:var(--surface-subtle); border:1px solid var(--border); font-size:12.5px; color:var(--text-secondary); font-weight:600; }
+  .sub-duration strong { color:var(--text); }
+
+  .delta-badge { display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:600; padding:3px 9px; border-radius:99px; border:1px solid transparent; white-space:nowrap; }
+  .delta-hit { background:var(--hit-bg); color:var(--hit-ink); border-color:var(--hit-border); }
+  .delta-miss { background:var(--miss-bg); color:var(--miss-ink); border-color:var(--miss-border); }
+  .delta-neutral { background:var(--surface-muted); color:var(--text-muted); }
+
+  .persons-block { display:flex; flex-direction:column; gap:6px; }
+  .persons-label { font-size:12px; color:var(--text-muted); font-weight:600; }
+  .persons-grid { display:flex; flex-wrap:wrap; gap:5px; align-items:center; }
+  .p-chip { display:inline-flex; align-items:center; gap:5px; border:1px solid var(--border); background:var(--surface-subtle); border-radius:7px; padding:4px 9px; font-size:12px; font-weight:600; color:var(--text-secondary); }
+  .p-chip:hover { border-color:var(--border-strong); color:var(--text); }
+  .p-chip .p-box { width:13px; height:13px; border-radius:3px; border:1.5px solid var(--border-strong); display:grid; place-items:center; background:var(--surface); flex-shrink:0; }
+  .p-chip.active { border-color:var(--pc,var(--accent)); background:var(--pbg,var(--accent-soft)); color:var(--pc-ink,var(--pc,var(--accent-ink))); }
+  .p-chip.active .p-box { border-color:var(--pc,var(--accent)); background:var(--pc,var(--accent)); color:var(--p-check,#FFFFFF); }
+  .p-other-input { border:1px solid var(--border-strong); border-radius:6px; padding:4px 8px; font-size:12.5px; width:180px; background:var(--surface); }
+
+  .side-panel { position:sticky; top:calc(122px + var(--safe-top)); display:flex; flex-direction:column; gap:16px; }
+  @media (max-width:1000px) { .side-panel { position:static; } }
+  .panel { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:16px; }
+  .panel-title { margin:0 0 11px; font-size:14.5px; font-weight:700; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+  .progress-row { display:flex; align-items:center; gap:14px; }
+  .ring-wrap { position:relative; width:68px; height:68px; flex-shrink:0; }
+  .ring-val { position:absolute; inset:0; display:grid; place-items:center; font-size:14.5px; font-weight:700; }
+  .stat-sub { font-size:12.5px; color:var(--text-muted); margin-top:2px; }
+
+  .mood-grid { display:grid; grid-template-columns:repeat(11,minmax(0,1fr)); gap:3px; margin-bottom:6px; }
+  .mood-btn { border:1px solid var(--border); background:var(--surface-subtle); border-radius:5px; padding:7px 0; font-size:12px; font-weight:700; color:var(--text-secondary); }
+  .mood-btn.active { color:#FFFFFF; border-color:transparent; }
+  .mood-scale-labels { display:flex; justify-content:space-between; font-size:11px; color:var(--text-muted); margin-bottom:12px; }
+  .slider-row { margin-bottom:11px; }
+  .slider-head { display:flex; justify-content:space-between; align-items:center; font-size:12.5px; font-weight:600; margin-bottom:4px; }
+  .slider-row input[type="range"] { width:100%; accent-color:var(--accent); height:22px; margin:0; }
+  .tag-list { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+  .tag-btn { border:1px solid var(--border); background:var(--surface-subtle); border-radius:99px; padding:4px 10px; font-size:12px; font-weight:500; color:var(--text-secondary); }
+  .tag-btn.active { background:var(--accent-soft); border-color:var(--accent); color:var(--accent-ink); font-weight:600; }
+  .textarea { width:100%; border:1px solid var(--border-strong); border-radius:8px; padding:8px 10px; font-size:13px; resize:vertical; min-height:76px; background:var(--surface); }
+  .check-row { display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:8px; background:var(--surface-subtle); border:1px solid var(--border); font-size:13px; margin-bottom:12px; cursor:pointer; }
+  .check-row input[type="checkbox"] { width:18px; height:18px; accent-color:var(--accent); flex-shrink:0; }
+  .mini-note { font-size:11.5px; color:var(--text-muted); margin:-4px 0 10px; }
+
+  .week-toolbar-right { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .matrix-wrap { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); overflow:hidden; }
+  .matrix-scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  table.matrix { width:100%; border-collapse:collapse; min-width:860px; font-size:12.2px; }
+  table.matrix th,table.matrix td { border-bottom:1px solid var(--border); border-right:1px solid var(--border); padding:6px 5px; text-align:center; vertical-align:middle; }
+  table.matrix th:last-child,table.matrix td:last-child { border-right:0; }
+  table.matrix thead th { background:var(--surface-subtle); font-weight:700; color:var(--text-secondary); position:sticky; top:0; z-index:2; padding:8px 6px; }
+  table.matrix thead th.today-col { background:var(--accent-soft); color:var(--accent-ink); }
+  table.matrix td.act-col,table.matrix th.act-col { text-align:left; padding:6px 10px 6px 12px; min-width:225px; max-width:280px; position:sticky; left:0; background:var(--surface); z-index:1; border-right:1px solid var(--border-strong); }
+  table.matrix thead th.act-col { background:var(--surface-subtle); z-index:3; }
+  table.matrix tr.summary-row td,table.matrix tr.summary-row td.act-col { background:var(--surface-subtle); font-weight:700; }
+  table.matrix td.cell-btn { cursor:pointer; min-width:74px; }
+  table.matrix td.cell-btn:hover { filter:brightness(.95); }
+  table.matrix td.cell-hit { background:var(--hit-bg); color:var(--hit-ink); font-weight:700; }
+  table.matrix td.cell-miss { background:var(--miss-bg); color:var(--miss-ink); font-weight:600; }
+  table.matrix td.cell-na { background:var(--na-bg); color:var(--na-ink); font-size:11px; font-weight:600; }
+  table.matrix td.cell-dur { background:var(--surface-subtle); color:var(--text); font-weight:600; }
+  table.matrix td.cell-empty { background:var(--surface); color:var(--empty-ink); }
+  .cell-pbadges { display:flex; justify-content:center; flex-wrap:wrap; gap:2px; margin-top:2px; }
+  .pbadge { font-size:9.5px; font-weight:700; padding:0 3.5px; line-height:14px; border-radius:3px; background:var(--pbg,var(--surface-muted)); color:var(--pc-ink,var(--pc,var(--text-secondary))); }
+  table.matrix tr.zone-band td { font-weight:700; font-size:12px; text-align:left; padding:5px 12px; }
+  .legend { display:flex; gap:12px; flex-wrap:wrap; padding:11px 16px; border-top:1px solid var(--border); background:var(--surface-subtle); font-size:12px; color:var(--text-secondary); }
+  .legend-item { display:inline-flex; align-items:center; gap:5px; }
+  .swatch { width:12px; height:12px; border-radius:3px; border:1px solid var(--border); }
+
+  .kpi-strip { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-bottom:18px; }
+  @media (max-width:960px) { .kpi-strip { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media (max-width:480px) { .kpi-strip { grid-template-columns:1fr; } }
+  .kpi { background:var(--surface); border:1px solid var(--border); border-top:3.5px solid var(--kpi-color,var(--accent)); border-radius:var(--radius); padding:14px 16px; }
+  .kpi-label { font-size:12.5px; color:var(--text-secondary); font-weight:600; }
+  .kpi-value { font-size:27px; font-weight:800; letter-spacing:-.025em; margin:4px 0; line-height:1.1; }
+  .kpi-note { font-size:12px; color:var(--text-muted); }
+  .kpi-bar { height:6px; background:var(--surface-muted); border-radius:99px; overflow:hidden; margin-top:10px; }
+  .kpi-bar > span { display:block; height:100%; border-radius:99px; background:var(--kpi-color,var(--accent)); }
+
+  .charts-grid { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:16px; }
+  .span-12 { grid-column:span 12; } .span-7 { grid-column:span 7; } .span-5 { grid-column:span 5; }
+  @media (max-width:980px) { .span-7,.span-5 { grid-column:span 12; } }
+  .chart-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:16px 18px; }
+  .chart-head { display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
+  .chart-title { margin:0; font-size:15px; font-weight:700; }
+  .chart-sub { font-size:12.5px; color:var(--text-muted); }
+  .svg-box { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  .svg-box svg { display:block; width:100%; height:auto; min-width:520px; }
+  #chart-mood svg { min-width:380px; }
+  .bar-row { display:grid; grid-template-columns:minmax(140px,1.35fr) 2fr 56px; align-items:center; gap:10px; padding:5px 0; font-size:12.5px; }
+  .bar-name { color:var(--text); font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .bar-track { height:10px; background:var(--surface-muted); border-radius:99px; overflow:hidden; }
+  .bar-fill { height:100%; border-radius:99px; }
+  .bar-val { text-align:right; font-weight:700; color:var(--text-secondary); }
+  .insights-list { margin:0; padding-left:18px; display:flex; flex-direction:column; gap:8px; font-size:13.5px; color:var(--text-secondary); }
+  .insights-list strong { color:var(--text); }
+
+  .settings-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+  @media (max-width:860px) { .settings-grid { grid-template-columns:1fr; } }
+  .field { margin-bottom:12px; }
+  .field label { display:block; font-size:12.5px; font-weight:600; margin-bottom:4px; color:var(--text-secondary); }
+  .text-input,.select-input { width:100%; border:1px solid var(--border-strong); border-radius:8px; padding:7px 10px; font-size:13.5px; background:var(--surface); }
+  .action-stack { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+  .help-text { font-size:12.5px; color:var(--text-muted); margin:6px 0 0; }
+  .privacy-box { padding:12px 14px; border-radius:var(--radius); background:var(--accent-soft); border:1px solid var(--border); color:var(--text); font-size:13px; line-height:1.5; margin-bottom:12px; }
+  .privacy-box strong { color:var(--accent-ink); }
+  .summary-preview { background:var(--surface-subtle); border:1px solid var(--border); border-radius:8px; padding:12px; font-size:12.5px; white-space:pre-wrap; max-height:260px; overflow-y:auto; color:var(--text); font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+  .ref-table { width:100%; border-collapse:collapse; font-size:12.5px; margin-top:8px; }
+  .ref-table th,.ref-table td { border-bottom:1px solid var(--border); padding:7px 8px; text-align:left; vertical-align:top; }
+  .ref-table th { color:var(--text-secondary); font-weight:700; background:var(--surface-subtle); }
+
+  .modal-backdrop { position:fixed; inset:0; z-index:70; background:rgba(10,15,25,.52); display:none; align-items:center; justify-content:center; padding:16px max(16px,var(--safe-right)) calc(16px + var(--safe-bottom)) max(16px,var(--safe-left)); }
+  .modal-backdrop.open { display:flex; }
+  .modal { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); width:100%; max-width:480px; padding:18px 20px; box-shadow:var(--shadow); max-height:calc(var(--tg-viewport-stable-height,100dvh) - 40px - var(--safe-top) - var(--safe-bottom)); overflow-y:auto; }
+  .modal-head { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:14px; }
+  .modal-title { margin:0; font-size:15.5px; font-weight:700; }
+  .modal-sub { margin:2px 0 0; font-size:12.5px; color:var(--text-muted); }
+  .modal-foot { display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; margin-top:16px; }
+  .json-textarea { width:100%; min-height:170px; border:1px solid var(--border-strong); border-radius:8px; padding:9px 10px; font-size:12px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; background:var(--surface-subtle); color:var(--text); resize:vertical; }
+
+  .toast { position:fixed; bottom:calc(20px + var(--safe-bottom)); left:50%; transform:translateX(-50%) translateY(18px); background:var(--toast-bg); color:var(--toast-ink); padding:9px 16px; border-radius:10px; font-size:13px; font-weight:600; opacity:0; pointer-events:none; transition:opacity .2s,transform .2s; z-index:90; max-width:calc(100vw - 28px); text-align:center; box-shadow:var(--shadow); }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+  @media (max-width:768px),(pointer:coarse) {
+    input,select,textarea { font-size:16px !important; }
+    .btn,.seg button,.tab,.nudge,.act-toggle button,.p-chip,.mood-btn,.day-chip,.tag-btn { min-height:40px; }
+    .btn-icon { width:40px; height:40px; }
+    .act-toggle button { padding:0 13px; }
+    .nudge { padding:0 11px; }
+    .time-input { width:118px; min-height:40px; }
+    .num-input,.date-input { min-height:40px; }
+    .p-chip { padding:6px 10px; }
+    .tag-btn { padding:6px 11px; display:inline-flex; align-items:center; }
+  }
+  @media (max-width:640px) {
+    .topbar { position:relative; }
+    .topbar-inner { padding:10px 14px; gap:10px; }
+    .brand-title { font-size:15.5px; }
+    .brand-sub { font-size:11.5px; }
+    .topbar-controls { width:100%; justify-content:space-between; }
+    .topbar-controls .seg { flex:1; }
+    .topbar-controls .seg button { flex:1; padding:6px 8px; font-size:12.5px; }
+
+    .tabs-bar { display:none; }
+    .mobile-sync-row { display:flex; align-items:center; justify-content:space-between; padding:6px 14px; background:var(--surface-subtle); border-bottom:1px solid var(--border); font-size:11.5px; color:var(--text-muted); }
+    .mobile-tabbar { position:fixed; left:0; right:0; bottom:0; z-index:60; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:2px; background:var(--header-bg); border-top:1px solid var(--border); padding:4px max(6px,var(--safe-right)) calc(4px + var(--safe-bottom)) max(6px,var(--safe-left)); }
+    .mobile-tabbar .tab { flex-direction:column; justify-content:center; align-items:center; gap:2px; padding:6px 2px; border-bottom:0; border-radius:8px; min-height:50px; font-size:11px; }
+    .mobile-tabbar .tab.active { background:var(--accent-soft); color:var(--accent-ink); }
+
+    .container { padding:12px max(12px,var(--safe-right)) calc(var(--tabbar-h) + 28px + var(--safe-bottom)) max(12px,var(--safe-left)); }
+    .toast { bottom:calc(var(--tabbar-h) + 18px + var(--safe-bottom)); }
+    .date-bar { gap:10px; margin-bottom:14px; padding-bottom:12px; }
+    .date-nav { width:100%; }
+    .date-label { font-size:15.5px; min-width:0; flex:1; text-align:center; }
+    .day-strip { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; width:100%; }
+    .day-chip { min-width:0; padding:5px 2px; }
+    .day-chip .dp { width:18px; }
+    .act-row { padding:11px 12px; }
+    .act-info { min-width:0; width:100%; }
+    .act-toggle { width:100%; }
+    .act-toggle button { flex:1; }
+    .persons-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; width:100%; }
+    .p-chip { justify-content:flex-start; }
+    .p-other-input { width:100%; grid-column:1 / -1; }
+    .mood-grid { grid-template-columns:repeat(6,minmax(0,1fr)); gap:5px; }
+    .mood-btn { min-height:42px; font-size:13px; }
+    .bar-row { grid-template-columns:minmax(110px,1.2fr) 1.5fr 48px; gap:8px; }
+    table.matrix td.act-col,table.matrix th.act-col { min-width:152px; max-width:175px; }
+    .modal-backdrop { align-items:flex-end; padding:0; }
+    .modal { max-width:none; border-radius:14px 14px 0 0; padding:16px max(16px,var(--safe-right)) calc(18px + var(--safe-bottom)) max(16px,var(--safe-left)); max-height:calc(var(--tg-viewport-stable-height,100dvh) - 24px - var(--safe-top)); }
+  }
+
+  .print-only { display:none; }
+  @media print {
+    @page { size:A4 landscape; margin:9mm; }
+    body { background:#fff !important; color:#000 !important; font-size:9pt; }
+    .topbar,.tabs-bar,.mobile-sync-row,.mobile-tabbar,.banner,.no-print,.modal-backdrop,.toast { display:none !important; }
+    .print-only { display:block !important; margin-bottom:8px; }
+    .container { max-width:none; padding:0; }
+    .view { display:none !important; }
+    #view-week { display:block !important; }
+    .matrix-wrap { border:1px solid #333; border-radius:0; }
+    table.matrix { min-width:0; font-size:7.8pt; }
+    table.matrix th,table.matrix td { border-color:#999; padding:3px; position:static !important; color:#000 !important; }
+    table.matrix td.cell-hit { background:#E6F7EF !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    table.matrix td.cell-miss { background:#FFF4DC !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    table.matrix td.cell-na { background:#F1F5F9 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .pbadge { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3.5 2"></path></svg>
+      </div>
+      <div style="min-width:0;">
+        <h1 class="brand-title">Дневник социальных ритмов (SRM)</h1>
+        <p class="brand-sub">Адаптация бланка CMU · пункты 1–17 (вкл. 7a, 7b, 9a) и участники</p>
+      </div>
+    </div>
+    <div class="topbar-controls">
+      <div class="seg" role="group" aria-label="Режим бланка">
+        <button type="button" id="mode-full" class="active">Полный (1–17)</button>
+        <button type="button" id="mode-srm5">SRM-5</button>
+      </div>
+      <button type="button" class="btn btn-sm" id="btn-print" title="Распечатать недельную таблицу">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"></path><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+        Печать
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-sync-row">
+  <span>Личное хранение данных</span>
+  <span class="save-note num" id="save-status-mobile" style="padding:0;">Загрузка…</span>
+</div>
+
+<nav class="tabs-bar" aria-label="Разделы дневника">
+  <div class="tabs-inner">
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="day">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>День
+      </button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="week">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18M3 15h18M9 3v18M15 3v18"></path></svg>Неделя (таблица)
+      </button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="analytics">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>Графики и индекс
+      </button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="settings">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"></path></svg>Бланк, методика и данные
+      </button>
+    </div>
+    <span class="save-note num" id="save-status">Загрузка…</span>
+  </div>
+</nav>
+
+<main class="container">
+  <div id="demo-banner"></div>
+
+  <section class="view active" id="view-day" role="tabpanel">
+    <div class="date-bar">
+      <div class="date-nav">
+        <button type="button" class="btn btn-icon" id="day-prev" aria-label="Предыдущий день"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg></button>
+        <div class="date-label num" id="day-label">—</div>
+        <button type="button" class="btn btn-icon" id="day-next" aria-label="Следующий день"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg></button>
+        <input type="date" class="date-input num" id="day-picker" aria-label="Выбрать дату">
+        <button type="button" class="btn btn-sm" id="day-today">Сегодня</button>
+      </div>
+      <div class="day-strip" id="day-strip" aria-label="Дни выбранной недели"></div>
+    </div>
+
+    <div class="day-layout">
+      <div id="day-activities"></div>
+      <aside class="side-panel">
+        <div class="panel">
+          <h2 class="panel-title"><span>Прогресс дня</span><span class="anchor-tag num" id="day-srm-preview">SRM: —</span></h2>
+          <div class="progress-row">
+            <div class="ring-wrap">
+              <svg width="68" height="68" viewBox="0 0 68 68" aria-hidden="true">
+                <circle cx="34" cy="34" r="28" fill="none" stroke="var(--surface-muted)" stroke-width="7"></circle>
+                <circle id="day-ring" cx="34" cy="34" r="28" fill="none" stroke="var(--accent)" stroke-width="7" stroke-linecap="round" stroke-dasharray="175.93" stroke-dashoffset="175.93" transform="rotate(-90 34 34)"></circle>
+              </svg>
+              <div class="ring-val num" id="day-ring-val">0/18</div>
+            </div>
+            <div>
+              <div style="font-size:14px;font-weight:700;" id="day-status-text">Заполнение не начато</div>
+              <div class="stat-sub num" id="day-hits-text">В ритме (±45 мин): 0</div>
+              <div class="stat-sub num" id="day-sleep-text">Сон (п.1 → п.2): —</div>
+              <div class="stat-sub num" id="day-work-text">Работа (п.7b): —</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2 class="panel-title">Состояние и заметки</h2>
+          <p class="mini-note">Дополнительные поля (не входят в оригинальный бланк CMU; отключаются в настройках).</p>
+          <div id="ext-metrics-wrap">
+            <div style="font-size:12.5px;font-weight:600;margin-bottom:6px;">Настроение (−5…+5): <span class="num" id="mood-val-label">не выбрано</span></div>
+            <div class="mood-grid" id="mood-grid" role="group" aria-label="Настроение от -5 до +5"></div>
+            <div class="mood-scale-labels"><span>−5 тяжело</span><span>0 ровно</span><span>+5 подъём</span></div>
+            <div class="slider-row"><div class="slider-head"><label for="sl-mood10">Настроение (0–10)</label><span class="num" id="val-mood10">—</span></div><input type="range" id="sl-mood10" min="0" max="10" step="1" value="5"></div>
+            <div class="slider-row"><div class="slider-head"><label for="sl-energy">Энергия (0–10)</label><span class="num" id="val-energy">—</span></div><input type="range" id="sl-energy" min="0" max="10" step="1" value="5"></div>
+            <div class="slider-row"><div class="slider-head"><label for="sl-anxiety">Тревога / напряжение (0–10)</label><span class="num" id="val-anxiety">—</span></div><input type="range" id="sl-anxiety" min="0" max="10" step="1" value="5"></div>
+            <label class="check-row" for="chk-meds"><input type="checkbox" id="chk-meds"><span id="meds-label">Терапия принята по схеме</span></label>
+            <div style="font-size:12.5px;font-weight:600;margin-bottom:6px;">Контекст дня / триггеры</div>
+            <div class="tag-list" id="day-tags"></div>
+          </div>
+          <div class="field" style="margin-bottom:8px;">
+            <label for="day-note">Заметка о дне</label>
+            <textarea class="textarea" id="day-note" placeholder="Что помогло удержать ритм или сбило его..."></textarea>
+          </div>
+          <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:10px;">
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-copy-prev">Из вчера</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btn-next-save">Следующий день →</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="view" id="view-week" role="tabpanel">
+    <div class="print-only">
+      <h2 style="margin:0 0 3px;font-size:13pt;">Дневник социальных ритмов (Social Rhythm Metric, CMU — русская адаптация)</h2>
+      <div id="print-meta" style="font-size:8.8pt;color:#333;"></div>
+    </div>
+    <div class="date-bar no-print">
+      <div class="date-nav">
+        <button type="button" class="btn btn-icon" id="week-prev" aria-label="Предыдущая неделя"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg></button>
+        <div class="date-label num" id="week-label">—</div>
+        <button type="button" class="btn btn-icon" id="week-next" aria-label="Следующая неделя"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg></button>
+        <button type="button" class="btn btn-sm" id="week-today">Текущая</button>
+      </div>
+      <div class="week-toolbar-right">
+        <div class="seg" role="group" aria-label="Фильтр строк таблицы">
+          <button type="button" id="wk-mode-full" class="active">Все</button>
+          <button type="button" id="wk-mode-srm5">SRM-5</button>
+        </div>
+        <span style="font-size:12.5px;color:var(--text-secondary);">Нажмите ячейку для редактирования</span>
+      </div>
+    </div>
+    <div class="matrix-wrap">
+      <div class="matrix-scroll" id="matrix-container"></div>
+      <div class="legend" id="matrix-legend"></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-analytics" role="tabpanel">
+    <div class="date-bar">
+      <div class="date-nav">
+        <button type="button" class="btn btn-icon" id="an-prev" aria-label="Предыдущая неделя"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg></button>
+        <div class="date-label num" id="an-label">—</div>
+        <button type="button" class="btn btn-icon" id="an-next" aria-label="Следующая неделя"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg></button>
+      </div>
+      <div class="seg" role="group" aria-label="Горизонт графиков">
+        <button type="button" id="range-7" class="active">7 дней</button>
+        <button type="button" id="range-28">4 недели</button>
+      </div>
+    </div>
+    <div class="kpi-strip" id="kpi-strip"></div>
+    <div class="charts-grid">
+      <div class="chart-card span-12">
+        <div class="chart-head"><h3 class="chart-title">Суточная карта сна, дневного сна и ключевых якорей</h3><span class="chart-sub">От 20:00 прошлого вечера до 24:00 · полосы — сон (п.1 → п.2) и дневной сон (п.9 + п.9a) · коридоры ±45 мин</span></div>
+        <div class="svg-box" id="chart-timeline"></div>
+      </div>
+      <div class="chart-card span-7">
+        <div class="chart-head"><h3 class="chart-title">Настроение, энергия и тревога</h3><span class="chart-sub">Слева: настроение (−5…+5) · справа: энергия и тревога (0–10)</span></div>
+        <div class="svg-box" id="chart-mood"></div>
+      </div>
+      <div class="chart-card span-5">
+        <div class="chart-head"><h3 class="chart-title">Кто участвовал в активностях (бланк CMU)</h3><span class="chart-sub">Доля отмеченных событий по категориям (мультивыбор)</span></div>
+        <div id="chart-persons"></div>
+      </div>
+      <div class="chart-card span-7">
+        <div class="chart-head"><h3 class="chart-title">Регулярность по пунктам бланка (попаданий из 7)</h3><span class="chart-sub">Входят в расчёт индекса SRM при ≥ 3 попаданиях в коридор ±45 мин</span></div>
+        <div id="chart-bars"></div>
+      </div>
+      <div class="chart-card span-5">
+        <div class="chart-head"><h3 class="chart-title">Наблюдения по данным недели</h3><span class="chart-sub">Фактические сводки по введённым записям (не диагноз)</span></div>
+        <ul class="insights-list" id="insights-list"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-settings" role="tabpanel">
+    <div class="settings-grid">
+      <div class="panel">
+        <h2 class="panel-title">Настройки дневника</h2>
+        <div class="field"><label for="opt-name">Код или имя для печатного бланка (необязательно)</label><input type="text" id="opt-name" class="text-input" placeholder="Например: К-1"></div>
+        <div class="field"><label for="opt-custom-16">Пункт 16 — другая конкретная активность</label><input type="text" id="opt-custom-16" class="text-input" placeholder="Например: Приём препаратов / уход за собой"></div>
+        <div class="field"><label for="opt-custom-17">Пункт 17 — другая конкретная активность</label><input type="text" id="opt-custom-17" class="text-input" placeholder="Например: Вечерний отдых без экрана"></div>
+        <div class="field"><label for="opt-meds-label">Подпись чекбокса терапии (доп. блок)</label><input type="text" id="opt-meds-label" class="text-input" placeholder="Терапия принята по схеме"></div>
+        <div class="field">
+          <label for="opt-theme">Оформление</label>
+          <select id="opt-theme" class="select-input">
+            <option value="auto">Как в Telegram / системе</option>
+            <option value="default">Светлая циркадная</option>
+            <option value="dark">Тёмная</option>
+            <option value="warm">Тёплая бумага</option>
+            <option value="contrast">Высокий контраст</option>
+          </select>
+        </div>
+        <label class="check-row" for="opt-ext"><input type="checkbox" id="opt-ext"><span>Показывать доп. блок состояния (настроение, энергия, тревога, терапия, теги)</span></label>
+        <div class="privacy-box"><strong>Приватность и хранение:</strong> записи хранятся только у вас — на этом устройстве и, при открытии внутри Telegram, в вашем личном облачном хранилище Telegram (<code>CloudStorage</code>). Данные никому автоматически не передаются и не уходят в сторонние сервисы. Для дополнительного спокойствия можно указывать условный код вместо ФИО.</div>
+        <p class="help-text" id="storage-meta">Состояние хранилища обновляется…</p>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">Экспорт, импорт и текстовая сводка</h2>
+        <div class="action-stack">
+          <button type="button" class="btn btn-primary" id="btn-backup-text">Копия текстом (JSON)</button>
+          <button type="button" class="btn" id="btn-export-json">Скачать JSON</button>
+          <button type="button" class="btn" id="btn-import-json">Загрузить JSON</button>
+          <input type="file" id="file-import" accept=".json,application/json" class="sr-only">
+          <button type="button" class="btn" id="btn-export-csv">Скачать CSV</button>
+        </div>
+        <div class="action-stack">
+          <button type="button" class="btn" id="btn-load-demo">Загрузить пример (14 дней)</button>
+          <button type="button" class="btn btn-danger" id="btn-clear-all">Очистить все записи</button>
+        </div>
+        <p class="help-text" style="margin-top:-4px;margin-bottom:10px;">Если в мобильном Telegram не работает скачивание файла, используйте кнопку «Копия текстом (JSON)».</p>
+        <div class="field" style="margin-top:12px;">
+          <label>Сводка выбранной недели</label>
+          <div class="summary-preview" id="summary-preview"></div>
+          <div style="margin-top:8px;"><button type="button" class="btn btn-sm" id="btn-copy-summary">Скопировать сводку</button></div>
+        </div>
+      </div>
+
+      <div class="panel" style="grid-column:1 / -1;">
+        <h2 class="panel-title">Соответствие бланку CMU и русская адаптация</h2>
+        <p style="font-size:13.5px;color:var(--text-secondary);margin-top:0;">Перечень пунктов следует двухстраничному бланку <strong>Social Rhythm Metric (SRM)</strong> проекта CMU Common Cold Project: пункты <strong>1–17</strong> плюс подпункты <strong>7a</strong> (начало оплачиваемой работы, в т.ч. удалённой), <strong>7b</strong> (сколько часов вы работали) и <strong>9a</strong> (длительность дневного сна в часах и минутах).</p>
+        <ul style="font-size:13px;color:var(--text-secondary);margin:0 0 12px;padding-left:18px;display:flex;flex-direction:column;gap:4px;">
+          <li><strong>Время:</strong> 24-часовой формат (ЧЧ:ММ) и кнопка <strong>«Н/П»</strong> (не применимо / не было).</li>
+          <li><strong>Кто участвовал:</strong> мультивыбор из 8 категорий; «Один / одна» снимает остальные, «Другое» раскрывает поле уточнения.</li>
+          <li><strong>Ночной сон:</strong> п. 1 (отход ко сну прошлой ночью) → п. 2 (подъём сегодня) с переходом через 00:00.</li>
+          <li><strong>Режим SRM-5:</strong> п. 1, п. 2, п. 3, более раннее из п. 7 / п. 7a, п. 11.</li>
+        </ul>
+        <table class="ref-table">
+          <thead><tr><th>Показатель</th><th>Формула / правило</th><th>Пояснение</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Привычное время</strong></td><td>Круговое среднее отметок за неделю (отсечение &gt; 1,5 SD).</td><td>При наличии минимум 3 отметок за 7 дней.</td></tr>
+            <tr><td><strong>Попадание (±45 мин)</strong></td><td>Отклонение ≤ ±45 мин с переходом через полночь.</td><td>Учитываются пункты с ≥ 3 попаданиями.</td></tr>
+            <tr><td><strong>Индекс SRM (0–7)</strong></td><td>Сумма попаданий регулярных пунктов / их число.</td><td>&lt; 2,5 — нерегулярный; 2,5–3,5 — умеренный; &gt; 3,5 — устойчивый.</td></tr>
+            <tr><td><strong>ALI</strong></td><td>Число отмеченных временных пунктов за 7 дней (из 126).</td><td>Включает п. 7a; 7b и 9a суммируются отдельно.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="mobile-tabbar" aria-label="Разделы дневника (мобильная панель)">
+  <button type="button" class="tab active" data-tab="day"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg><span>День</span></button>
+  <button type="button" class="tab" data-tab="week"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18M3 15h18M9 3v18M15 3v18"></path></svg><span>Неделя</span></button>
+  <button type="button" class="tab" data-tab="analytics"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="m19 9-5 5-4-4-3 3"></path></svg><span>Графики</span></button>
+  <button type="button" class="tab" data-tab="settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"></path></svg><span>Данные</span></button>
+</nav>
+
+<div class="modal-backdrop" id="cell-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <div class="modal-head">
+      <div><h3 class="modal-title" id="modal-title">—</h3><p class="modal-sub" id="modal-sub">—</p></div>
+      <button type="button" class="btn btn-icon btn-ghost" id="modal-close" aria-label="Закрыть"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+    </div>
+    <div id="m-status-wrap" class="field">
+      <div class="act-toggle" style="width:100%;">
+        <button type="button" id="m-empty" style="flex:1;">Не заполнено</button>
+        <button type="button" id="m-na" style="flex:1;">Н/П</button>
+        <button type="button" id="m-yes" style="flex:1;">Было</button>
+      </div>
+    </div>
+    <div id="m-time-fields">
+      <div class="field"><label for="m-time">Время (ЧЧ:ММ)</label><input type="time" id="m-time" class="text-input num"></div>
+      <div class="field"><label>Кто участвовал (отметьте всё подходящее)</label><div class="persons-grid" id="m-persons"></div></div>
+      <div class="field" id="m-other-wrap" style="display:none;"><label for="m-other-text">Уточните, кто именно («Другое»)</label><input type="text" id="m-other-text" class="text-input" placeholder="Например: врач, сосед, тренер..."></div>
+    </div>
+    <div id="m-hours-fields" style="display:none;">
+      <div class="field"><label for="m-work-hours">Сколько часов вы работали (п. 7b)</label><input type="number" id="m-work-hours" class="text-input num" min="0" max="24" step="0.5" placeholder="Например: 7.5"></div>
+    </div>
+    <div id="m-nap-fields" style="display:none;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field"><label for="m-nap-h">Часы (п. 9a)</label><input type="number" id="m-nap-h" class="text-input num" min="0" max="12" step="1" placeholder="0"></div>
+        <div class="field"><label for="m-nap-m">Минуты (п. 9a)</label><input type="number" id="m-nap-m" class="text-input num" min="0" max="59" step="5" placeholder="30"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" id="modal-cancel">Отмена</button>
+      <button type="button" class="btn btn-primary" id="modal-save">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="backup-modal" role="dialog" aria-modal="true" aria-labelledby="backup-title">
+  <div class="modal">
+    <div class="modal-head">
+      <div><h3 class="modal-title" id="backup-title">Резервная копия текстом (JSON)</h3><p class="modal-sub" id="backup-sub">Скопируйте JSON для сохранения или вставьте копию для восстановления</p></div>
+      <button type="button" class="btn btn-icon btn-ghost" id="backup-close" aria-label="Закрыть"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+    </div>
+    <div id="backup-json-pane">
+      <textarea id="backup-json-text" class="json-textarea" spellcheck="false" aria-label="JSON резервной копии"></textarea>
+      <div class="action-stack" style="margin-top:10px;margin-bottom:0;">
+        <button type="button" class="btn btn-primary btn-sm" id="btn-copy-json-text">Скопировать JSON</button>
+        <button type="button" class="btn btn-sm" id="btn-restore-json-text">Восстановить из текста</button>
+      </div>
+    </div>
+    <div id="backup-print-pane" style="display:none;">
+      <p style="font-size:13.5px;color:var(--text-secondary);margin:0 0 12px;">Внутри мобильного Telegram печать страницы часто ограничивается WebView. Чтобы распечатать таблицу на листе A4 или сохранить PDF, откройте дневник во внешнем браузере.</p>
+      <button type="button" class="btn btn-primary" id="btn-open-browser">Открыть в браузере</button>
+    </div>
+    <div class="modal-foot"><button type="button" class="btn" id="backup-done">Закрыть</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "srm_cmu_ru_v2";
+  const CLOUD_META_KEY = "srm_meta_v1";
+  const CLOUD_DAY_PREFIX = "srm_d_";
+  const CLOUD_SAFE_BYTES = 3800;
+  const CLOUD_BATCH = 18;
+  const SCHEMA_VER = 2;
+
+  /* ====== АДАПТЕР TELEGRAM WEBAPP ====== */
+  const TG = (function () {
+    const raw = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+    const isTg = Boolean(raw && (raw.initData || (raw.platform && raw.platform !== "unknown")));
+    const isVer = v => { try { return Boolean(raw && typeof raw.isVersionAtLeast === "function" && raw.isVersionAtLeast(v)); } catch { return false; } };
+
+    function init() {
+      if (!isTg) return;
+      try { if (typeof raw.ready === "function") raw.ready(); } catch {}
+      try { if (typeof raw.expand === "function") raw.expand(); } catch {}
+      try { if (typeof raw.disableVerticalSwipes === "function" && isVer("7.7")) raw.disableVerticalSwipes(); } catch {}
+    }
+    function setHeaderColor(c) { if (isTg && c && isVer("6.1") && typeof raw.setHeaderColor === "function") try { raw.setHeaderColor(c); } catch {} }
+    function setBackgroundColor(c) { if (isTg && c && isVer("6.1") && typeof raw.setBackgroundColor === "function") try { raw.setBackgroundColor(c); } catch {} }
+    function haptic(kind, style) {
+      if (!isTg || !raw.HapticFeedback) return;
+      try {
+        if (kind === "selection" && typeof raw.HapticFeedback.selectionChanged === "function") raw.HapticFeedback.selectionChanged();
+        else if (kind === "impact" && typeof raw.HapticFeedback.impactOccurred === "function") raw.HapticFeedback.impactOccurred(style || "light");
+        else if (kind === "notify" && typeof raw.HapticFeedback.notificationOccurred === "function") raw.HapticFeedback.notificationOccurred(style || "success");
+      } catch {}
+    }
+    function showConfirm(msg, cb) {
+      if (isTg && isVer("6.2") && typeof raw.showConfirm === "function") { try { raw.showConfirm(msg, cb); return true; } catch {} }
+      return false;
+    }
+    function showAlert(msg, cb) {
+      if (isTg && isVer("6.2") && typeof raw.showAlert === "function") { try { raw.showAlert(msg, cb); return true; } catch {} }
+      return false;
+    }
+    function openLink(url) {
+      if (!/^https:\/\//i.test(url || "")) return false;
+      if (isTg && typeof raw.openLink === "function") { try { raw.openLink(url); return true; } catch {} }
+      try { window.open(url, "_blank", "noopener"); return true; } catch {}
+      return false;
+    }
+    let boundBack = null;
+    function setBackButton(visible, handler) {
+      if (!isTg || !raw.BackButton) return;
+      try {
+        if (boundBack && typeof raw.BackButton.offClick === "function") { raw.BackButton.offClick(boundBack); boundBack = null; }
+        if (visible && typeof handler === "function") {
+          boundBack = handler;
+          if (typeof raw.BackButton.onClick === "function") raw.BackButton.onClick(boundBack);
+          if (typeof raw.BackButton.show === "function") raw.BackButton.show();
+        } else if (typeof raw.BackButton.hide === "function") {
+          raw.BackButton.hide();
+        }
+      } catch {}
+    }
+    const getColorScheme = () => (isTg && (raw.colorScheme === "dark" || raw.colorScheme === "light")) ? raw.colorScheme : null;
+    const getThemeParams = () => (isTg && raw.themeParams && typeof raw.themeParams === "object") ? raw.themeParams : null;
+    const onThemeChanged = cb => { if (isTg && typeof raw.onEvent === "function") try { raw.onEvent("themeChanged", cb); } catch {} };
+    const hasCloud = () => Boolean(
+      isTg && raw.CloudStorage && isVer("6.9") &&
+      typeof raw.CloudStorage.getKeys === "function" &&
+      typeof raw.CloudStorage.getItems === "function" &&
+      typeof raw.CloudStorage.setItem === "function" &&
+      typeof raw.CloudStorage.removeItems === "function"
+    );
+    const cloudGetKeys = () => new Promise((res, rej) => { try { raw.CloudStorage.getKeys((e, k) => e ? rej(e) : res(k || [])); } catch (err) { rej(err); } });
+    const cloudGetItems = ks => new Promise((res, rej) => { if (!ks.length) return res({}); try { raw.CloudStorage.getItems(ks, (e, v) => e ? rej(e) : res(v || {})); } catch (err) { rej(err); } });
+    const cloudSetItem = (k, v) => new Promise((res, rej) => { try { raw.CloudStorage.setItem(k, v, (e, ok) => e ? rej(e) : res(Boolean(ok))); } catch (err) { rej(err); } });
+    const cloudRemoveItems = ks => new Promise((res, rej) => { if (!ks.length) return res(true); try { raw.CloudStorage.removeItems(ks, (e, ok) => e ? rej(e) : res(Boolean(ok))); } catch (err) { rej(err); } });
+
+    return { isTg, init, setHeaderColor, setBackgroundColor, haptic, showConfirm, showAlert, openLink, setBackButton, getColorScheme, getThemeParams, onThemeChanged, hasCloud, cloudGetKeys, cloudGetItems, cloudSetItem, cloudRemoveItems };
+  })();
+
+  /* ====== КОНСТАНТЫ БЛАНКА CMU ====== */
+  const ZONES_BASE = [
+    { id: "sleep",   label: "Сон и пробуждение (пп. 1–2)",     range: "Прошлая ночь → утро" },
+    { id: "morning", label: "Утро (пп. 3–6)",                  range: "Начало дня" },
+    { id: "day",     label: "Учёба, работа и день (пп. 7–10)", range: "Вкл. 7a, 7b и 9a" },
+    { id: "evening", label: "Вечер (пп. 11–15)",               range: "Завершение дня" },
+    { id: "custom",  label: "Другие активности (пп. 16–17)",   range: "За последние 24 часа" }
+  ];
+  const PERSONS_BASE = [
+    { id: "alone",     label: "Один / одна",         short: "Один",    code: "О"  },
+    { id: "spouse",    label: "Супруг(а) / партнёр", short: "Партнёр", code: "СП" },
+    { id: "children",  label: "Дети",                short: "Дети",    code: "Дт" },
+    { id: "parents",   label: "Родители",            short: "Родит.",  code: "Ро" },
+    { id: "friends",   label: "Друзья",              short: "Друзья",  code: "Др" },
+    { id: "coworkers", label: "Коллеги",             short: "Коллеги", code: "Кл" },
+    { id: "relatives", label: "Родственники",        short: "Родств.", code: "Рд" },
+    { id: "other",     label: "Другое",              short: "Другое",  code: "Дг" }
+  ];
+  const PC_LIGHT = {
+    alone:{ color:"#475569", ink:"#334155", bg:"#F1F5F9" }, spouse:{ color:"#BE123C", ink:"#9F1239", bg:"#FFE4E6" },
+    children:{ color:"#0369A1", ink:"#075985", bg:"#E0F2FE" }, parents:{ color:"#B45309", ink:"#92400E", bg:"#FEF3C7" },
+    friends:{ color:"#047857", ink:"#065F46", bg:"#D1FAE5" }, coworkers:{ color:"#1E40AF", ink:"#1E3A8A", bg:"#DBEAFE" },
+    relatives:{ color:"#0F766E", ink:"#115E59", bg:"#CCFBF1" }, other:{ color:"#C2410C", ink:"#9A3412", bg:"#FFEDD5" }
+  };
+  const PC_DARK = {
+    alone:{ color:"#94A3B8", ink:"#CBD5E1", bg:"#263140" }, spouse:{ color:"#E07D91", ink:"#F8C6D0", bg:"#3A222A" },
+    children:{ color:"#5BB8E8", ink:"#BCE5FA", bg:"#1A3042" }, parents:{ color:"#E0A44E", ink:"#F5D7A6", bg:"#352919" },
+    friends:{ color:"#54BD92", ink:"#B3E8CF", bg:"#193329" }, coworkers:{ color:"#76A9EB", ink:"#C2DCFB", bg:"#1E2D45" },
+    relatives:{ color:"#4DBEB4", ink:"#ACECE6", bg:"#163533" }, other:{ color:"#E29064", ink:"#F7CEB7", bg:"#36251D" }
+  };
+
+  const isDarkActive = () => document.documentElement.getAttribute("data-theme") === "dark";
+  const cssVar = (n, fb) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || fb;
+  const getZones = () => ZONES_BASE.map(z => ({ ...z, color: cssVar(`--zone-${z.id}`, "#0F766E"), bg: cssVar(`--zone-${z.id}-soft`, "#E2E8F0"), ink: cssVar(`--zone-${z.id}-ink`, "#0F172A") }));
+  const getPersons = () => { const pal = isDarkActive() ? PC_DARK : PC_LIGHT; const ck = isDarkActive() ? "#0F172A" : "#FFFFFF"; return PERSONS_BASE.map(p => ({ ...p, ...pal[p.id], check: ck })); };
+  const getPersonMap = () => Object.fromEntries(getPersons().map(p => [p.id, p]));
+  const getChartPalette = () => ({
+    nightBg: cssVar("--chart-night-bg", "#EFF6FF"), grid: cssVar("--chart-grid", "#E2E8F0"),
+    gridStrong: cssVar("--chart-grid-strong", "#CBD5E1"), midnight: cssVar("--chart-midnight", "#94A3B8"),
+    axis: cssVar("--chart-axis", "#64748B"), label: cssVar("--chart-label", "#334155"),
+    dotStroke: cssVar("--chart-dot-stroke", "#FFFFFF"), dotStrokeMiss: cssVar("--chart-dot-stroke-miss", "#0F172A"),
+    sleepBar: cssVar("--chart-sleep-bar", "#3B82F6"), napBar: cssVar("--chart-nap-bar", "#0EA5E9"),
+    moodLine: cssVar("--chart-mood-line", "#0F766E"), energyLine: cssVar("--chart-energy-line", "#0284C7"),
+    anxietyLine: cssVar("--chart-anxiety-line", "#BE123C"), barEmpty: cssVar("--chart-bar-empty", "#CBD5E1"),
+    zSleep: cssVar("--zone-sleep", "#1E40AF"), zMorning: cssVar("--zone-morning", "#D97706"),
+    zDay: cssVar("--zone-day", "#0284C7"), zEvening: cssVar("--zone-evening", "#BE123C"), zCustom: cssVar("--zone-custom", "#047857")
+  });
+
+  const BASE_ITEMS = [
+    { id:"bed_last", num:"1", zone:"sleep", srm5:true, defaultTime:"23:30", name:"Отход ко сну прошлой ночью", hint:"Во сколько вы легли спать вчера вечером / прошлой ночью?" },
+    { id:"get_up", num:"2", zone:"sleep", srm5:true, defaultTime:"07:30", name:"Подъём с постели сегодня", hint:"Во сколько вы окончательно встали с постели?" },
+    { id:"first_contact", num:"3", zone:"morning", srm5:true, defaultTime:"08:30", name:"Первый контакт с человеком", hint:"Лично или по телефону (можно учитывать аудио- / видеозвонок)" },
+    { id:"morning_bev", num:"4", zone:"morning", srm5:false, defaultTime:"07:50", name:"Утренний напиток", hint:"Например, кофе, чай или другой утренний напиток" },
+    { id:"breakfast", num:"5", zone:"morning", srm5:false, defaultTime:"08:15", name:"Завтрак", hint:"Во сколько вы позавтракали?" },
+    { id:"go_outside", num:"6", zone:"morning", srm5:false, defaultTime:"09:15", name:"Первый выход на улицу", hint:"Во сколько вы впервые вышли из дома за день?" },
+    { id:"start_school_home", num:"7", zone:"day", srm5:true, defaultTime:"10:00", name:"Начало учёбы, домашних дел, ухода за семьёй или волонтёрства", hint:"Занятия, уборка, забота о детях / близких, волонтёрство" },
+    { id:"start_work", num:"7a", zone:"day", srm5:true, defaultTime:"09:30", isWork:true, name:"Начало оплачиваемой работы (в т.ч. удалённой)", hint:"Если работали (в офисе или удалённо); часы указываются в п. 7b" },
+    { id:"lunch", num:"8", zone:"day", srm5:false, defaultTime:"13:00", name:"Обед", hint:"Во сколько вы пообедали?" },
+    { id:"nap", num:"9", zone:"day", srm5:false, defaultTime:"15:00", isNap:true, name:"Дневной сон", hint:"Во сколько вы легли отдохнуть/поспать днём (длительность — в п. 9a)" },
+    { id:"afternoon_snack", num:"10", zone:"day", srm5:false, defaultTime:"16:30", name:"Дневной перекус / напиток", hint:"Полдник, перекус или напиток во второй половине дня" },
+    { id:"dinner", num:"11", zone:"evening", srm5:true, defaultTime:"19:30", name:"Ужин", hint:"Во сколько вы поужинали?" },
+    { id:"exercise", num:"12", zone:"evening", srm5:false, defaultTime:"18:00", name:"Физическая активность / упражнения", hint:"Во сколько вы начали зарядку, тренировку или активную прогулку?" },
+    { id:"evening_snack", num:"13", zone:"evening", srm5:false, defaultTime:"21:30", name:"Вечерний перекус / напиток", hint:"Во сколько у вас был вечерний перекус или напиток?" },
+    { id:"tv_news", num:"14", zone:"evening", srm5:false, defaultTime:"20:30", name:"Вечерний выпуск новостей", hint:"ТВ-новости или вечерняя новостная программа" },
+    { id:"return_home", num:"15", zone:"evening", srm5:false, defaultTime:"20:00", name:"Последнее возвращение домой", hint:"Во сколько вы в последний раз вернулись домой?" },
+    { id:"other_16", num:"16", zone:"custom", srm5:false, defaultTime:"11:00", editable:true, name:"Другая конкретная активность (16)", hint:"За последние 24 часа (название можно изменить прямо здесь)" },
+    { id:"other_17", num:"17", zone:"custom", srm5:false, defaultTime:"22:00", editable:true, name:"Другая конкретная активность (17)", hint:"Ещё одна активность за последние 24 часа" }
+  ];
+
+  const DEFAULT_TAGS = ["Свежий воздух","Стресс","Конфликт","Поддержка","Скроллинг","Поездка","Недосып","Усталость"];
+  const WEEKDAYS_SHORT = ["Вс","Пн","Вт","Ср","Чт","Пт","Сб"];
+  const WEEKDAYS_MON = ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
+  const MONTHS_GEN = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+
+  const cloneObj = o => JSON.parse(JSON.stringify(o));
+  const byteLen = s => typeof TextEncoder !== "undefined" ? new TextEncoder().encode(s).length : unescape(encodeURIComponent(s)).length;
+  const chunkArr = (a, sz) => { const o = []; for (let i = 0; i < a.length; i += sz) o.push(a.slice(i, i + sz)); return o; };
+  const toISO = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const todayISO = () => toISO(new Date());
+  const parseISO = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+  const addDays = (iso, n) => { const d = parseISO(iso); d.setDate(d.getDate() + n); return toISO(d); };
+  const getWeekStart = iso => { const d = parseISO(iso); const dow = d.getDay(); d.setDate(d.getDate() + (dow === 0 ? -6 : 1 - dow)); return toISO(d); };
+  const getWeekDates = ws => Array.from({ length: 7 }, (_, i) => addDays(ws, i));
+  const formatDateLong = iso => { const d = parseISO(iso); return `${WEEKDAYS_SHORT[d.getDay()]}, ${d.getDate()} ${MONTHS_GEN[d.getMonth()]} ${d.getFullYear()}`; };
+  const formatDateShort = iso => { const d = parseISO(iso); return `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}`; };
+  const escHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+  /* ====== ВРЕМЕННАЯ АРИФМЕТИКА ====== */
+  function timeToMin(hhmm) {
+    if (!hhmm || !/^\d{1,2}:\d{2}$/.test(hhmm)) return null;
+    const [h, m] = hhmm.split(":").map(Number);
+    return (h < 0 || h > 23 || m < 0 || m > 59) ? null : h * 60 + m;
+  }
+  function minToTime(min) {
+    let m = Math.round(min) % 1440;
+    if (m < 0) m += 1440;
+    return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+  }
+  function circDiffSigned(t, ref) {
+    let d = (t - ref) % 1440;
+    if (d > 720) d -= 1440;
+    if (d <= -720) d += 1440;
+    return d;
+  }
+  function circMean(mins) {
+    if (!mins.length) return null;
+    let sx = 0, sy = 0;
+    for (const m of mins) { const a = (m / 1440) * Math.PI * 2; sx += Math.cos(a); sy += Math.sin(a); }
+    if (Math.abs(sx) < 1e-9 && Math.abs(sy) < 1e-9) return mins[0];
+    let a = Math.atan2(sy, sx);
+    if (a < 0) a += Math.PI * 2;
+    return (a / (Math.PI * 2)) * 1440;
+  }
+  function formatDelta(diff) {
+    const abs = Math.round(Math.abs(diff)), s = diff >= 0 ? "+" : "−";
+    if (!abs) return "точно";
+    if (abs < 60) return `${s}${abs} мин`;
+    const h = Math.floor(abs / 60), m = abs % 60;
+    return m ? `${s}${h}ч ${m}м` : `${s}${h}ч`;
+  }
+  function formatDurMin(totalMin) {
+    if (!totalMin || totalMin <= 0) return "—";
+    const h = Math.floor(totalMin / 60), m = Math.round(totalMin % 60);
+    return h && m ? `${h}ч ${m}м` : h ? `${h}ч` : `${m}м`;
+  }
+
+  /* ====== СОСТОЯНИЕ И ХРАНИЛИЩЕ ====== */
+  const makeDefaultSettings = () => ({
+    name:"", custom16:"Приём препаратов / уход за собой", custom17:"Вечерний отдых без экрана",
+    medsLabel:"Терапия принята по схеме", theme: TG.isTg ? "auto" : "default", showExtended:true
+  });
+  const makeDefaultState = () => ({ schemaVer:SCHEMA_VER, mode:"full", selectedDate:todayISO(), analyticsRange:7, isDemo:false, settings:makeDefaultSettings(), entries:{} });
+
+  let state = makeDefaultState();
+  let activeTab = "day", modalCtx = null, openModals = [];
+  let cloudReady = false, metaDirty = false, flushTimer = null, isFlushing = false;
+  const dirtyDates = new Set();
+  let currentSyncText = "Только на устройстве", currentSyncTone = "normal";
+
+  function setSyncLabel(text, tone) {
+    currentSyncText = text; currentSyncTone = tone || "normal";
+    ["save-status", "save-status-mobile"].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = text;
+      el.classList.remove("is-saved", "is-error");
+      if (tone === "saved") el.classList.add("is-saved");
+      if (tone === "error") el.classList.add("is-error");
+    });
+  }
+
+  function compactDay(entry) {
+    if (!entry || typeof entry !== "object") return null;
+    const out = {}, items = {};
+    if (entry.items && typeof entry.items === "object") {
+      for (const [k, v] of Object.entries(entry.items)) {
+        if (!v || typeof v !== "object") continue;
+        if (v.status === "na") items[k] = { status: "na" };
+        else if (v.status === "done") {
+          const ci = { status: "done" };
+          if (v.time) ci.time = v.time;
+          if (Array.isArray(v.persons) && v.persons.length) ci.persons = v.persons.slice();
+          if (v.otherText && String(v.otherText).trim()) ci.otherText = String(v.otherText).trim();
+          items[k] = ci;
+        }
+      }
+    }
+    if (Object.keys(items).length) out.items = items;
+    ["workHours","napHours","napMinutes","moodSRM","mood10","energy","anxiety"].forEach(k => {
+      const v = entry[k];
+      if (v !== null && v !== undefined && v !== "" && Number.isFinite(Number(v))) out[k] = Number(v);
+    });
+    if (entry.meds === true) out.meds = true;
+    if (Array.isArray(entry.tags) && entry.tags.length) out.tags = entry.tags.slice();
+    if (entry.note && String(entry.note).trim()) out.note = String(entry.note).trim();
+    if (!Object.keys(out).length) return null;
+    out.updatedAt = typeof entry.updatedAt === "number" ? entry.updatedAt : Date.now();
+    return out;
+  }
+
+  function expandDay(raw) {
+    const base = { items:{}, workHours:null, napHours:null, napMinutes:null, moodSRM:null, mood10:null, energy:null, anxiety:null, meds:false, tags:[], note:"", updatedAt: typeof raw?.updatedAt === "number" ? raw.updatedAt : 0 };
+    if (!raw || typeof raw !== "object") return base;
+    if (raw.items && typeof raw.items === "object") {
+      for (const [k, v] of Object.entries(raw.items)) {
+        if (!v || typeof v !== "object") continue;
+        base.items[k] = { status:v.status || "", time:v.time || "", persons:Array.isArray(v.persons) ? v.persons.slice() : [], otherText:v.otherText || "" };
+      }
+    }
+    ["workHours","napHours","napMinutes","moodSRM","mood10","energy","anxiety"].forEach(k => {
+      if (raw[k] !== null && raw[k] !== undefined && raw[k] !== "" && Number.isFinite(Number(raw[k]))) base[k] = Number(raw[k]);
+    });
+    base.meds = Boolean(raw.meds);
+    base.tags = Array.isArray(raw.tags) ? raw.tags.slice() : [];
+    base.note = typeof raw.note === "string" ? raw.note : "";
+    return base;
+  }
+
+  const compactMeta = () => ({ schemaVer:SCHEMA_VER, mode:state.mode, analyticsRange:state.analyticsRange, settings:state.settings });
+  const isRealDay = e => Boolean(e && !e._demo && compactDay(e));
+  const countRealDays = () => Object.keys(state.entries).filter(d => isRealDay(state.entries[d])).length;
+
+  function saveLocalCache() {
+    const cleanEntries = {};
+    for (const [iso, e] of Object.entries(state.entries)) {
+      if (!e || e._demo) continue;
+      const cd = compactDay(e);
+      if (cd) cleanEntries[iso] = cd;
+    }
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ schemaVer:SCHEMA_VER, mode:state.mode, analyticsRange:state.analyticsRange, isDemo:false, settings:state.settings, entries:cleanEntries }));
+    } catch { setSyncLabel("Ошибка памяти устройства", "error"); }
+  }
+
+  function loadLocalCache() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      const p = JSON.parse(raw);
+      if (!p || typeof p !== "object") return false;
+      if (p.mode === "srm5" || p.mode === "full") state.mode = p.mode;
+      if (Number(p.analyticsRange) === 28 || Number(p.analyticsRange) === 7) state.analyticsRange = Number(p.analyticsRange);
+      if (p.settings && typeof p.settings === "object") state.settings = { ...makeDefaultSettings(), ...p.settings };
+      if (p.isDemo === true) { state.entries = {}; return false; }
+      const out = {};
+      if (p.entries && typeof p.entries === "object") {
+        for (const [iso, rec] of Object.entries(p.entries)) {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(iso) || !rec || rec._demo) continue;
+          out[iso] = expandDay(rec);
+        }
+      }
+      state.entries = out;
+      return Object.keys(out).length > 0;
+    } catch { return false; }
+  }
+
+  function scheduleCloudFlush() {
+    if (!cloudReady) { setSyncLabel(state.isDemo ? "Демо-режим" : "Только на устройстве", "normal"); return; }
+    setSyncLabel("Сохранение…", "normal");
+    if (flushTimer) clearTimeout(flushTimer);
+    flushTimer = setTimeout(() => { flushTimer = null; flushCloudQueue(); }, 500);
+  }
+  function markDayDirty(iso) {
+    const e = getDayEntry(iso);
+    if (e._demo) delete e._demo;
+    e.updatedAt = Date.now();
+    if (state.isDemo && !Object.values(state.entries).some(x => x && x._demo)) state.isDemo = false;
+    saveLocalCache();
+    if (cloudReady) { dirtyDates.add(iso); scheduleCloudFlush(); }
+    else setSyncLabel("Только на устройстве", "normal");
+  }
+  function markMetaDirty() {
+    saveLocalCache();
+    if (cloudReady) { metaDirty = true; scheduleCloudFlush(); }
+    else setSyncLabel(state.isDemo ? "Демо-режим" : "Только на устройстве", "normal");
+  }
+
+  async function flushCloudQueue() {
+    if (!cloudReady || isFlushing || (!metaDirty && dirtyDates.size === 0)) return;
+    isFlushing = true;
+    let errFlag = false, overflowFlag = false;
+    try {
+      if (metaDirty) {
+        metaDirty = false;
+        const ms = JSON.stringify(compactMeta());
+        if (byteLen(ms) <= CLOUD_SAFE_BYTES) await TG.cloudSetItem(CLOUD_META_KEY, ms);
+        else overflowFlag = true;
+      }
+      const toSync = Array.from(dirtyDates);
+      dirtyDates.clear();
+      for (const iso of toSync) {
+        const entry = state.entries[iso];
+        if (entry && entry._demo) continue;
+        const key = CLOUD_DAY_PREFIX + iso;
+        const cd = compactDay(entry);
+        if (!cd) { await TG.cloudRemoveItems([key]); continue; }
+        const js = JSON.stringify(cd);
+        if (byteLen(js) > CLOUD_SAFE_BYTES) { overflowFlag = true; continue; }
+        await TG.cloudSetItem(key, js);
+      }
+    } catch { errFlag = true; }
+    finally { isFlushing = false; }
+
+    if (errFlag) setSyncLabel("Только на устройстве", "error");
+    else if (overflowFlag) {
+      setSyncLabel("Только на устройстве", "normal");
+      toast("Длинная заметка превышает лимит облака (~3800 байт) и сохранена только на этом устройстве.");
+    } else if (metaDirty || dirtyDates.size > 0) flushCloudQueue();
+    else setSyncLabel("Сохранено", "saved");
+  }
+
+  async function initCloudSync() {
+    if (!TG.hasCloud()) { cloudReady = false; setSyncLabel("Только на устройстве", "normal"); return; }
+    cloudReady = true;
+    setSyncLabel("Синхронизация…", "normal");
+    try {
+      const keys = await TG.cloudGetKeys();
+      const hasMeta = keys.includes(CLOUD_META_KEY);
+      const dayKeys = keys.filter(k => k.startsWith(CLOUD_DAY_PREFIX));
+
+      if (!hasMeta && dayKeys.length === 0) {
+        const localReal = Object.keys(state.entries).filter(iso => isRealDay(state.entries[iso]));
+        if (localReal.length > 0) {
+          metaDirty = true;
+          localReal.forEach(iso => dirtyDates.add(iso));
+          await flushCloudQueue();
+          toast(`Перенесено дней в Telegram CloudStorage: ${localReal.length}`);
+          renderAll();
+          return;
+        }
+        setSyncLabel("Сохранено", "saved");
+        return;
+      }
+
+      if (hasMeta) {
+        const mm = await TG.cloudGetItems([CLOUD_META_KEY]);
+        if (mm && mm[CLOUD_META_KEY]) {
+          try {
+            const m = JSON.parse(mm[CLOUD_META_KEY]);
+            if (m.mode === "srm5" || m.mode === "full") state.mode = m.mode;
+            if (Number(m.analyticsRange) === 28 || Number(m.analyticsRange) === 7) state.analyticsRange = Number(m.analyticsRange);
+            if (m.settings && typeof m.settings === "object") state.settings = { ...makeDefaultSettings(), ...m.settings };
+          } catch {}
+        }
+      }
+
+      let updatedFromCloud = false;
+      for (const batch of chunkArr(dayKeys, CLOUD_BATCH)) {
+        const map = await TG.cloudGetItems(batch);
+        for (const [k, rawVal] of Object.entries(map || {})) {
+          const iso = k.slice(CLOUD_DAY_PREFIX.length);
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(iso) || !rawVal) continue;
+          try {
+            const cr = JSON.parse(rawVal);
+            if (!cr || typeof cr !== "object") continue;
+            const lr = state.entries[iso];
+            const cTs = Number(cr.updatedAt || 0);
+            const lTs = (lr && !lr._demo) ? Number(lr.updatedAt || 0) : -1;
+            if (!lr || lr._demo || cTs >= lTs) { state.entries[iso] = expandDay(cr); updatedFromCloud = true; }
+            else if (lTs > cTs) dirtyDates.add(iso);
+          } catch {}
+        }
+      }
+
+      // Локальные дни, которых ещё нет в облаке (например, добавлены офлайн)
+      const cloudDateSet = new Set(dayKeys.map(k => k.slice(CLOUD_DAY_PREFIX.length)));
+      for (const iso of Object.keys(state.entries)) {
+        if (!cloudDateSet.has(iso) && isRealDay(state.entries[iso])) dirtyDates.add(iso);
+      }
+
+      if (updatedFromCloud) saveLocalCache();
+      applyTheme();
+      if (dirtyDates.size > 0) await flushCloudQueue();
+      else setSyncLabel("Сохранено", "saved");
+      renderAll();
+    } catch {
+      cloudReady = false;
+      setSyncLabel("Только на устройстве", "error");
+    }
+  }
+
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") { if (flushTimer) { clearTimeout(flushTimer); flushTimer = null; } flushCloudQueue(); } });
+  window.addEventListener("pagehide", () => { if (flushTimer) { clearTimeout(flushTimer); flushTimer = null; } flushCloudQueue(); });
+
+  /* ====== ТЕМЫ ====== */
+  function resolveTheme() {
+    const pref = state.settings.theme || (TG.isTg ? "auto" : "default");
+    if (pref !== "auto") return pref;
+    const sc = TG.getColorScheme();
+    if (sc) return sc === "dark" ? "dark" : "default";
+    return (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "default";
+  }
+  function hexLum(hex) {
+    if (!/^#[0-9a-f]{6}$/i.test(hex || "")) return null;
+    const lin = c => c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    return 0.2126 * lin(parseInt(hex.slice(1, 3), 16) / 255) + 0.7152 * lin(parseInt(hex.slice(3, 5), 16) / 255) + 0.0722 * lin(parseInt(hex.slice(5, 7), 16) / 255);
+  }
+  const contrastOk = (bg, fg, minR) => { const a = hexLum(bg), b = hexLum(fg); return a !== null && b !== null && (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) >= (minR || 4.5); };
+
+  function applyTheme() {
+    const eff = resolveTheme();
+    document.documentElement.setAttribute("data-theme", eff);
+    const rs = document.documentElement.style;
+    ["--bg","--surface","--header-bg","--text","--text-muted"].forEach(k => rs.removeProperty(k));
+    if (state.settings.theme === "auto" && TG.isTg) {
+      const tp = TG.getThemeParams();
+      if (tp && tp.bg_color && tp.text_color && contrastOk(tp.bg_color, tp.text_color, 4.5)) {
+        if (tp.secondary_bg_color && contrastOk(tp.secondary_bg_color, tp.text_color, 4.5)) {
+          rs.setProperty("--bg", tp.secondary_bg_color);
+          rs.setProperty("--surface", tp.bg_color);
+          rs.setProperty("--header-bg", (tp.header_bg_color && contrastOk(tp.header_bg_color, tp.text_color, 4.5)) ? tp.header_bg_color : tp.bg_color);
+        } else {
+          rs.setProperty("--bg", tp.bg_color);
+          rs.setProperty("--header-bg", tp.bg_color);
+        }
+        rs.setProperty("--text", tp.text_color);
+        if (tp.hint_color && contrastOk(tp.bg_color, tp.hint_color, 3.5)) rs.setProperty("--text-muted", tp.hint_color);
+      }
+    }
+    const bg = cssVar("--bg", eff === "dark" ? "#11161E" : "#F3F6FA");
+    const hdr = cssVar("--header-bg", bg);
+    const meta = document.getElementById("meta-theme-color");
+    if (meta) meta.setAttribute("content", hdr);
+    TG.setHeaderColor(hdr);
+    TG.setBackgroundColor(bg);
+  }
+  TG.onThemeChanged(() => { if (state.settings.theme === "auto") { applyTheme(); renderAll(); } });
+  if (window.matchMedia) {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const onMq = () => { if (state.settings.theme === "auto") { applyTheme(); renderAll(); } };
+    if (mq.addEventListener) mq.addEventListener("change", onMq);
+    else if (mq.addListener) mq.addListener(onMq);
+  }
+
+  /* ====== ПОМОЩНИКИ И СТАТИСТИКА SRM ====== */
+  const getAllTimedItems = () => BASE_ITEMS.map(it => it.id === "other_16" ? { ...it, name: state.settings.custom16 || "Другая конкретная активность (16)" } : it.id === "other_17" ? { ...it, name: state.settings.custom17 || "Другая конкретная активность (17)" } : it);
+  const getVisibleItems = () => { const all = getAllTimedItems(); return state.mode === "srm5" ? all.filter(it => it.srm5) : all; };
+  const getDayEntry = iso => state.entries[iso] || (state.entries[iso] = expandDay(null));
+  const hasAnyData = () => Object.values(state.entries).some(e => e && (Object.values(e.items || {}).some(it => it && (it.status === "done" || it.status === "na")) || e.moodSRM !== null || (e.note && e.note.trim())));
+
+  function calcSleepHours(iso) {
+    const e = state.entries[iso], bR = e?.items?.bed_last, wR = e?.items?.get_up;
+    if (bR?.status !== "done" || !bR.time || wR?.status !== "done" || !wR.time) return null;
+    const b = timeToMin(bR.time), w = timeToMin(wR.time);
+    if (b === null || w === null) return null;
+    let d = w - b; if (d <= 0) d += 1440;
+    return d > 1080 ? null : d / 60;
+  }
+  function getNapTotalMin(iso) {
+    const e = state.entries[iso];
+    if (!e || e.items?.nap?.status !== "done") return 0;
+    return Math.max(0, (Number(e.napHours) || 0) * 60 + (Number(e.napMinutes) || 0));
+  }
+  function getWorkHoursVal(iso) {
+    const v = state.entries[iso]?.workHours;
+    if (v === null || v === undefined || v === "") return null;
+    const n = Number(v); return Number.isFinite(n) && n >= 0 ? n : null;
+  }
+  function getDoneTimeObj(iso, id) {
+    const r = state.entries[iso]?.items?.[id];
+    if (!r || r.status !== "done" || !r.time) return null;
+    const m = timeToMin(r.time); return m !== null ? { m, time: r.time } : null;
+  }
+  function scoreSeries(dates, getter) {
+    const times = [], recs = [], dayMap = {};
+    for (const iso of dates) { const v = getter(iso); if (v && v.m !== null) { times.push(v.m); recs.push({ iso, ...v }); } }
+    let habitual = null, hits = 0, regular = false;
+    if (times.length >= 3) {
+      const mu0 = circMean(times);
+      const sd0 = Math.sqrt(times.reduce((a, t) => a + circDiffSigned(t, mu0) ** 2, 0) / times.length);
+      const inl = sd0 > 0 ? times.filter(t => Math.abs(circDiffSigned(t, mu0)) <= 1.5 * sd0) : times;
+      habitual = circMean(inl.length ? inl : times);
+      for (const r of recs) {
+        const diff = circDiffSigned(r.m, habitual), isHit = Math.abs(diff) <= 45;
+        if (isHit) hits++;
+        dayMap[r.iso] = { ...r, diff, isHit };
+      }
+      regular = hits >= 3;
+    } else {
+      for (const r of recs) dayMap[r.iso] = { ...r, diff: null, isHit: false };
+    }
+    return { count:times.length, habitual, habitualStr:habitual !== null ? minToTime(habitual) : null, hits, regular, dayMap };
+  }
+
+  function computeFullStats(dates) {
+    const allItems = getAllTimedItems(), perItem = {};
+    let totalDone = 0, activitiesWithPersons = 0, aloneActivities = 0, totalWorkHours = 0, workDays = 0, totalNapMin = 0, napDays = 0;
+    const personCounts = Object.fromEntries(PERSONS_BASE.map(p => [p.id, 0])), sleepList = [];
+
+    for (const it of allItems) {
+      const s = scoreSeries(dates, iso => {
+        const rec = state.entries[iso]?.items?.[it.id];
+        if (!rec || rec.status !== "done" || !rec.time) return null;
+        const m = timeToMin(rec.time);
+        return m === null ? null : { m, time:rec.time, persons:Array.isArray(rec.persons) ? rec.persons : [], otherText:rec.otherText || "" };
+      });
+      perItem[it.id] = { item: it, ...s };
+      totalDone += s.count;
+      for (const iso of dates) {
+        const rec = state.entries[iso]?.items?.[it.id];
+        if (rec?.status === "done" && Array.isArray(rec.persons) && rec.persons.length) {
+          activitiesWithPersons++;
+          if (rec.persons.includes("alone")) aloneActivities++;
+          for (const pid of rec.persons) if (personCounts[pid] !== undefined) personCounts[pid]++;
+        }
+      }
+    }
+    for (const iso of dates) {
+      const wh = getWorkHoursVal(iso); if (wh !== null && wh > 0) { totalWorkHours += wh; workDays++; }
+      const nm = getNapTotalMin(iso); if (nm > 0) { totalNapMin += nm; napDays++; }
+      const sh = calcSleepHours(iso); if (sh !== null) sleepList.push(sh);
+    }
+    const regItems = Object.values(perItem).filter(p => p.regular);
+    const srmFull = regItems.length ? regItems.reduce((a, p) => a + p.hits, 0) / regItems.length : 0;
+
+    const srm5Anchors = [
+      { id:"bed_last", name:"Отход ко сну (п.1)", fn:iso => getDoneTimeObj(iso, "bed_last") },
+      { id:"get_up", name:"Подъём (п.2)", fn:iso => getDoneTimeObj(iso, "get_up") },
+      { id:"first_contact", name:"Первый контакт (п.3)", fn:iso => getDoneTimeObj(iso, "first_contact") },
+      { id:"start_main", name:"Начало дел / работы (п.7 / 7a)", fn:iso => {
+          const a = getDoneTimeObj(iso, "start_school_home"), b = getDoneTimeObj(iso, "start_work");
+          return (a && b) ? (a.m <= b.m ? a : b) : (a || b);
+        }
+      },
+      { id:"dinner", name:"Ужин (п.11)", fn:iso => getDoneTimeObj(iso, "dinner") }
+    ];
+    const srm5Per = {};
+    for (const anc of srm5Anchors) srm5Per[anc.id] = { anchor:anc, ...scoreSeries(dates, anc.fn) };
+    const reg5 = Object.values(srm5Per).filter(p => p.regular);
+    return {
+      dates, perItem, srmFull, regFullCount:regItems.length, aliFull:totalDone, aliFullMax:allItems.length * 7,
+      srm5Per, srm5Score: reg5.length ? reg5.reduce((a, p) => a + p.hits, 0) / reg5.length : 0, reg5Count:reg5.length,
+      personCounts, activitiesWithPersons, aloneActivities, totalWorkHours, workDays, totalNapMin, napDays,
+      sleepAvg: sleepList.length ? sleepList.reduce((a, b) => a + b, 0) / sleepList.length : null,
+      sleepMin: sleepList.length ? Math.min(...sleepList) : null,
+      sleepMax: sleepList.length ? Math.max(...sleepList) : null, sleepDays:sleepList.length
+    };
+  }
+
+  function moodColor(v) {
+    const light = { "-5":"#1E3A8A","-4":"#1D4ED8","-3":"#2563EB","-2":"#3B82F6","-1":"#2563EB","0":"#64748B","1":"#0D9488","2":"#047857","3":"#059669","4":"#D97706","5":"#B45309" };
+    const dark  = { "-5":"#3B61B5","-4":"#4B74CC","-3":"#5E87DA","-2":"#7199E3","-1":"#84A9EC","0":"#6C7F95","1":"#42A883","2":"#4BB890","3":"#57C49A","4":"#CF9240","5":"#D99E4E" };
+    return (isDarkActive() ? dark : light)[String(v)] || "#64748B";
+  }
+
+  /* ====== ДЕМО-ПРИМЕР (ТОЛЬКО В ПАМЯТИ) ====== */
+  function generateDemoEntries() {
+    const entries = {}, start = addDays(getWeekStart(todayISO()), -7);
+    const rows = [
+      { bed:"01:40", up:"09:40", fc:"11:10", mb:"10:00", br:null, go:"13:30", s7:"12:00", w7a:null, wh:null, lu:"15:20", nap:"16:40", nh:1, nm:15, sn:"18:10", di:"21:10", ex:null, es:"23:30", tn:null, rh:"18:30", o16:"10:30", o17:"01:00", m:-3, m10:3, en:3, ax:7, meds:true, tags:["Скроллинг","Недосып","Усталость"], note:"Поздно уснул(а), пропуск завтрака. Вечером долго в телефоне." },
+      { bed:"02:05", up:"10:20", fc:"12:15", mb:"10:40", br:"11:20", go:null, s7:"13:10", w7a:null, wh:null, lu:"15:50", nap:"17:00", nh:1, nm:0, sn:"18:20", di:"21:45", ex:null, es:"23:50", tn:null, rh:null, o16:"11:00", o17:"01:20", m:-4, m10:2, en:2, ax:8, meds:false, tags:["Стресс","Скроллинг"], note:"Весь день дома, прогулка не получилась." },
+      { bed:"00:20", up:"08:45", fc:"09:30", mb:"09:05", br:"09:35", go:"10:45", s7:"11:00", w7a:"10:15", wh:6, lu:"14:10", nap:null, nh:0, nm:0, sn:"17:00", di:"20:05", ex:"18:15", es:"22:00", tn:"21:00", rh:"19:15", o16:"09:10", o17:"23:00", m:-1, m10:5, en:4, ax:5, meds:true, tags:["Свежий воздух","Поддержка"], note:"Выход на работу и короткая прогулка выровняли самочувствие." },
+      { bed:"01:10", up:"09:20", fc:"10:40", mb:"09:40", br:"10:15", go:"12:10", s7:"11:45", w7a:null, wh:null, lu:"14:50", nap:"15:40", nh:0, nm:45, sn:"17:15", di:"20:40", ex:null, es:"22:30", tn:null, rh:"16:00", o16:"09:45", o17:"23:45", m:-2, m10:4, en:4, ax:6, meds:true, tags:["Конфликт","Усталость"], note:"Напряжённый разговор днём, после обеда потребовался отдых." },
+      { bed:"00:05", up:"08:25", fc:"09:10", mb:"08:45", br:"09:05", go:"10:20", s7:"10:30", w7a:"09:45", wh:7, lu:"13:45", nap:null, nh:0, nm:0, sn:"16:40", di:"19:50", ex:"18:00", es:"21:45", tn:"20:30", rh:"19:00", o16:"08:40", o17:"22:45", m:0, m10:5, en:5, ax:5, meds:true, tags:["Свежий воздух"], note:"Заметно легче вставать, когда сон начался около полуночи." },
+      { bed:"00:45", up:"09:15", fc:"10:15", mb:"09:35", br:"10:10", go:"11:50", s7:"11:30", w7a:null, wh:null, lu:"14:25", nap:null, nh:0, nm:0, sn:"16:50", di:"20:15", ex:"17:10", es:"22:10", tn:null, rh:"18:40", o16:"09:30", o17:"23:10", m:0, m10:5, en:5, ax:4, meds:true, tags:["Поддержка"], note:"Встреча с друзьями в выходной." },
+      { bed:"23:55", up:"08:40", fc:"09:30", mb:"09:00", br:"09:25", go:"11:00", s7:"10:45", w7a:null, wh:null, lu:"14:00", nap:null, nh:0, nm:0, sn:"16:35", di:"19:45", ex:"17:30", es:"21:30", tn:"20:30", rh:"18:50", o16:"08:55", o17:"22:30", m:1, m10:6, en:6, ax:4, meds:true, tags:["Свежий воздух"], note:"Спокойное воскресенье и более ранний отбой." },
+      { bed:"23:30", up:"07:45", fc:"08:30", mb:"08:00", br:"08:20", go:"09:05", s7:"10:00", w7a:"09:35", wh:7.5, lu:"13:15", nap:null, nh:0, nm:0, sn:"16:30", di:"19:35", ex:"18:05", es:"21:20", tn:"20:30", rh:"19:05", o16:"07:55", o17:"22:10", m:1, m10:6, en:6, ax:3, meds:true, tags:["Свежий воздух"], note:"Хорошее начало недели, все якоря на месте." },
+      { bed:"23:40", up:"07:50", fc:"08:40", mb:"08:05", br:"08:30", go:"09:10", s7:"10:15", w7a:"09:40", wh:8, lu:"13:20", nap:null, nh:0, nm:0, sn:"16:25", di:"19:40", ex:"18:10", es:"21:30", tn:"20:25", rh:"19:15", o16:"08:00", o17:"22:20", m:2, m10:7, en:7, ax:3, meds:true, tags:["Свежий воздух","Поддержка"], note:"Ровный день без резких провалов энергии." },
+      { bed:"23:25", up:"07:35", fc:"08:25", mb:"07:55", br:"08:15", go:"08:55", s7:"09:50", w7a:"09:25", wh:7, lu:"13:10", nap:null, nh:0, nm:0, sn:"16:35", di:"19:25", ex:"17:55", es:"21:25", tn:"20:35", rh:"18:55", o16:"07:50", o17:"22:05", m:2, m10:7, en:7, ax:3, meds:true, tags:["Свежий воздух"], note:"Удалось вовремя завершить дела и отдохнуть без экрана." },
+      { bed:"23:50", up:"08:00", fc:"08:50", mb:"08:15", br:"08:40", go:"09:20", s7:"10:20", w7a:"09:45", wh:6.5, lu:"13:30", nap:"15:10", nh:0, nm:25, sn:"16:40", di:"19:45", ex:"18:20", es:"21:35", tn:"20:40", rh:"19:25", o16:"08:10", o17:"22:25", m:1, m10:6, en:6, ax:4, meds:true, tags:["Усталость"], note:"Короткий дневной отдых 25 минут помог восстановиться." },
+      { bed:"23:35", up:"07:40", fc:"08:35", mb:"08:00", br:"08:25", go:"09:00", s7:"10:05", w7a:"09:30", wh:7.5, lu:"13:05", nap:null, nh:0, nm:0, sn:"16:20", di:"19:30", ex:"18:00", es:"21:15", tn:"20:30", rh:"19:10", o16:"07:55", o17:"22:15", m:2, m10:7, en:7, ax:2, meds:true, tags:["Свежий воздух","Поддержка"], note:"Ужин с близкими, спокойный вечер." },
+      { bed:"23:55", up:"08:10", fc:"09:00", mb:"08:25", br:"08:50", go:"10:00", s7:"10:30", w7a:null, wh:null, lu:"13:35", nap:null, nh:0, nm:0, sn:"16:45", di:"19:50", ex:"17:45", es:"21:40", tn:"20:35", rh:"19:40", o16:"08:20", o17:"22:30", m:3, m10:8, en:8, ax:2, meds:true, tags:["Поддержка","Свежий воздух"], note:"Прогулка в парке и встреча с друзьями." },
+      { bed:"23:35", up:"07:50", fc:"08:40", mb:"08:05", br:"08:30", go:"09:40", s7:"10:15", w7a:null, wh:null, lu:"13:20", nap:null, nh:0, nm:0, sn:"16:30", di:"19:35", ex:"18:00", es:"21:25", tn:"20:30", rh:"19:00", o16:"08:00", o17:"22:15", m:2, m10:7, en:7, ax:2, meds:true, tags:["Свежий воздух"], note:"Устойчивая неделя, чувствую больше контроля над днём." }
+    ];
+    const km = { bed_last:"bed", get_up:"up", first_contact:"fc", morning_bev:"mb", breakfast:"br", go_outside:"go", start_school_home:"s7", start_work:"w7a", lunch:"lu", nap:"nap", afternoon_snack:"sn", dinner:"di", exercise:"ex", evening_snack:"es", tv_news:"tn", return_home:"rh", other_16:"o16", other_17:"o17" };
+    rows.forEach((r, idx) => {
+      const iso = addDays(start, idx), w2 = idx >= 7, wknd = idx % 7 >= 5, items = {};
+      for (const [id, k] of Object.entries(km)) {
+        const t = r[k];
+        if (!t) items[id] = { status:"na", time:"", persons:[], otherText:"" };
+        else {
+          let ps = ["alone"];
+          if (id === "first_contact") ps = wknd ? ["friends"] : (w2 ? ["spouse","parents"] : ["parents"]);
+          else if (id === "start_work") ps = ["coworkers"];
+          else if (id === "lunch") ps = r.w7a ? ["coworkers"] : (w2 ? ["spouse"] : ["alone"]);
+          else if (id === "dinner") ps = w2 ? ["spouse","relatives"] : ["parents"];
+          else if (["breakfast","tv_news","bed_last"].includes(id) && w2) ps = ["spouse"];
+          else if (["exercise","go_outside"].includes(id) && wknd) ps = ["friends"];
+          items[id] = { status:"done", time:t, persons:ps, otherText:"" };
+        }
+      }
+      entries[iso] = { _demo:true, items, workHours:r.wh, napHours:r.nap ? r.nh : null, napMinutes:r.nap ? r.nm : null, moodSRM:r.m, mood10:r.m10, energy:r.en, anxiety:r.ax, meds:r.meds, tags:r.tags, note:r.note };
+    });
+    return entries;
+  }
+
+  /* ====== МУЛЬТИВЫБОР, МОДАЛКИ, БАННЕР ====== */
+  function togglePersonList(cur, pid) {
+    const arr = Array.isArray(cur) ? [...cur] : [];
+    if (pid === "alone") return arr.includes("alone") ? [] : ["alone"];
+    const f = arr.filter(x => x !== "alone"), i = f.indexOf(pid);
+    if (i >= 0) f.splice(i, 1); else f.push(pid);
+    return f;
+  }
+  const renderPersonChipsHTML = (sel, attr, key) => {
+    const list = Array.isArray(sel) ? sel : [];
+    return getPersons().map(p => {
+      const on = list.includes(p.id);
+      const ck = on ? `<svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6l3 3 5-6"/></svg>` : "";
+      return `<button type="button" class="p-chip ${on ? "active" : ""}" style="--pc:${p.color};--pc-ink:${p.ink};--pbg:${p.bg};--p-check:${p.check};" ${attr}="${key}" data-pid="${p.id}" aria-pressed="${on}"><span class="p-box">${ck}</span>${escHtml(p.short)}</button>`;
+    }).join("");
+  };
+  function syncBackButton() { const top = openModals[openModals.length - 1]; if (top) TG.setBackButton(true, () => closeModalById(top)); else TG.setBackButton(false); }
+  function openModalById(id) { const el = document.getElementById(id); if (!el) return; el.classList.add("open"); openModals = openModals.filter(x => x !== id); openModals.push(id); syncBackButton(); }
+  function closeModalById(id) { const el = document.getElementById(id); if (!el) return; el.classList.remove("open"); openModals = openModals.filter(x => x !== id); if (id === "cell-modal") modalCtx = null; syncBackButton(); }
+
+  function loadDemo() {
+    const demo = generateDemoEntries();
+    for (const [iso, rec] of Object.entries(demo)) if (!state.entries[iso] || state.entries[iso]._demo) state.entries[iso] = rec;
+    state.isDemo = true; TG.haptic("impact", "light"); setSyncLabel("Демо-режим", "normal"); renderAll();
+    toast("Загружен пример на 14 дней (только в памяти, не в облаке)");
+  }
+  function renderBanner() {
+    const el = document.getElementById("demo-banner");
+    const hasDemo = state.isDemo || Object.values(state.entries).some(e => e && e._demo);
+    if (hasDemo) {
+      el.innerHTML = `<div class="banner demo-active"><span><strong>Показан обезличенный пример (14 дней):</strong> он хранится только в памяти и не записывается в облако Telegram.</span><div class="banner-actions"><button type="button" class="btn btn-sm" id="banner-clear-demo">Очистить пример</button></div></div>`;
+      document.getElementById("banner-clear-demo").onclick = () => {
+        for (const k of Object.keys(state.entries)) if (state.entries[k]?._demo) delete state.entries[k];
+        state.isDemo = false; setSyncLabel(cloudReady ? "Сохранено" : "Только на устройстве", cloudReady ? "saved" : "normal"); renderAll();
+        toast("Пример удалён — можно начинать заполнение");
+      };
+    } else if (!hasAnyData()) {
+      el.innerHTML = `<div class="banner"><span>Дневник пока пуст. Отметьте сегодняшние пункты бланка CMU или загрузите обезличенный пример на 14 дней.</span><div class="banner-actions"><button type="button" class="btn btn-sm btn-primary" id="banner-load-demo">Загрузить пример (14 дней)</button></div></div>`;
+      document.getElementById("banner-load-demo").onclick = loadDemo;
+    } else el.innerHTML = "";
+  }
+
+  /* ====== РЕНДЕР ДНЯ ====== */
+  function renderDay() {
+    const iso = state.selectedDate, entry = getDayEntry(iso), items = getVisibleItems();
+    const weekDates = getWeekDates(getWeekStart(iso)), stats = computeFullStats(weekDates), tISO = todayISO();
+    document.getElementById("day-label").textContent = formatDateLong(iso);
+    document.getElementById("day-picker").value = iso;
+
+    const strip = document.getElementById("day-strip");
+    strip.innerHTML = weekDates.map((dISO, i) => {
+      const dd = parseISO(dISO).getDate();
+      const cnt = items.filter(a => ["done","na"].includes(state.entries[dISO]?.items?.[a.id]?.status)).length;
+      return `<button type="button" class="day-chip ${dISO === iso ? "active" : ""} ${dISO === tISO ? "is-today" : ""}" data-date="${dISO}" title="${formatDateLong(dISO)}"><span class="dw">${WEEKDAYS_MON[i]}</span><span class="dn num">${dd}</span><span class="dp"><span style="width:${Math.round((cnt / items.length) * 100)}%"></span></span></button>`;
+    }).join("");
+    strip.querySelectorAll(".day-chip").forEach(b => { b.onclick = () => { state.selectedDate = b.dataset.date; TG.haptic("selection"); renderAll(); }; });
+
+    const container = document.getElementById("day-activities");
+    let html = "";
+    for (const z of getZones()) {
+      const zItems = items.filter(a => a.zone === z.id);
+      if (!zItems.length) continue;
+      const filled = zItems.filter(a => ["done","na"].includes(entry.items[a.id]?.status)).length;
+      html += `<section class="zone-section" style="--zone-color:${z.color};--zone-bg:${z.bg};--zone-ink:${z.ink};"><div class="zone-header"><h2 class="zone-title">${escHtml(z.label)}</h2><span class="zone-meta num">${escHtml(z.range)} · ${filled}/${zItems.length}</span></div>`;
+      for (const it of zItems) {
+        const rec = entry.items[it.id] || { status:"", time:"", persons:[], otherText:"" };
+        const stCls = rec.status === "done" ? "status-done" : rec.status === "na" ? "status-na" : "status-empty";
+        const pst = stats.perItem[it.id], dm = pst?.dayMap?.[iso];
+        let deltaHtml = "";
+        if (rec.status === "done" && dm && pst.habitual !== null) {
+          deltaHtml = dm.isHit ? `<span class="delta-badge delta-hit num">± ${formatDelta(dm.diff)} · в ритме</span>` : `<span class="delta-badge delta-miss num">${formatDelta(dm.diff)} от ${pst.habitualStr}</span>`;
+        } else if (rec.status === "done" && pst && pst.count < 3) {
+          deltaHtml = `<span class="delta-badge delta-neutral num">нужно ≥3 дн. (есть ${pst.count})</span>`;
+        }
+        const nameBlock = it.editable ? `<input type="text" class="act-name-input" data-custom-id="${it.id}" value="${escHtml(it.name)}" aria-label="Название активности">` : `<span>${escHtml(it.name)}</span>${it.srm5 && state.mode === "full" ? '<span class="anchor-tag">SRM-5</span>' : ""}`;
+        html += `<div class="act-row ${stCls}" data-item="${it.id}"><div class="act-main"><div class="act-info"><span class="act-idx num">${it.num}</span><div class="act-name-wrap"><div class="act-name">${nameBlock}</div><div class="act-hint">${escHtml(it.hint)}${pst?.habitualStr ? ` · привычно около <strong class="num">${pst.habitualStr}</strong>` : ""}</div></div></div><div class="act-toggle" role="group" aria-label="Статус пункта ${it.num}"><button type="button" class="${rec.status === "na" ? "active-na" : ""}" data-act="${it.id}" data-st="na">Н/П</button><button type="button" class="${rec.status === "done" ? "active-yes" : ""}" data-act="${it.id}" data-st="done">Было</button></div></div>`;
+        if (rec.status === "done") {
+          const hasOther = (rec.persons || []).includes("other");
+          html += `<div class="act-details"><div class="time-row"><div class="time-group"><input type="time" class="time-input num" data-time="${it.id}" value="${escHtml(rec.time || it.defaultTime)}" aria-label="Время: ${escHtml(it.name)}"><button type="button" class="nudge num" data-nudge="${it.id}" data-d="-15">−15м</button><button type="button" class="nudge num" data-nudge="${it.id}" data-d="15">+15м</button><button type="button" class="nudge" data-now="${it.id}">Сейчас</button>${deltaHtml}</div></div>`;
+          if (it.isWork) html += `<div class="sub-duration"><strong>7b. Сколько часов вы работали?</strong><input type="number" class="num-input num" id="inp-work-hours" min="0" max="24" step="0.5" value="${escHtml(entry.workHours ?? "")}" placeholder="0"><span>ч.</span></div>`;
+          if (it.isNap) html += `<div class="sub-duration"><strong>9a. Сколько длился дневной сон?</strong><input type="number" class="num-input num" id="inp-nap-h" min="0" max="12" step="1" value="${escHtml(entry.napHours ?? "")}" placeholder="0" style="width:64px;"><span>ч.</span><input type="number" class="num-input num" id="inp-nap-m" min="0" max="59" step="5" value="${escHtml(entry.napMinutes ?? "")}" placeholder="0" style="width:68px;"><span>мин.</span></div>`;
+          html += `<div class="persons-block"><span class="persons-label">Кто участвовал (отметьте всё подходящее):</span><div class="persons-grid">${renderPersonChipsHTML(rec.persons, "data-pers", it.id)}${hasOther ? `<input type="text" class="p-other-input" data-other-for="${it.id}" value="${escHtml(rec.otherText || "")}" placeholder="Кто именно (необяз.)">` : ""}</div></div></div>`;
+        } else if (it.isWork && rec.status === "na" && getWorkHoursVal(iso) !== null) {
+          html += `<div class="sub-duration" style="margin-top:8px;"><strong>7b. Часы работы (удалённо):</strong><input type="number" class="num-input num" id="inp-work-hours" min="0" max="24" step="0.5" value="${escHtml(entry.workHours ?? "")}" placeholder="0"><span>ч.</span></div>`;
+        }
+        html += `</div>`;
+      }
+      html += `</section>`;
+    }
+    container.innerHTML = html;
+
+    container.querySelectorAll(".act-toggle button").forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.dataset.act, st = btn.dataset.st, itObj = items.find(a => a.id === id);
+        if (!entry.items[id]) entry.items[id] = { status:"", time:itObj.defaultTime, persons:[], otherText:"" };
+        entry.items[id].status = entry.items[id].status === st ? "" : st;
+        if (entry.items[id].status === "done" && !entry.items[id].time) entry.items[id].time = itObj.defaultTime;
+        TG.haptic("impact", "light"); markDayDirty(iso); renderDay();
+      };
+    });
+    container.querySelectorAll("[data-time]").forEach(inp => { inp.onchange = () => { entry.items[inp.dataset.time].time = inp.value; markDayDirty(iso); renderDay(); }; });
+    container.querySelectorAll("[data-nudge]").forEach(btn => { btn.onclick = () => { const id = btn.dataset.nudge, rec = entry.items[id]; rec.time = minToTime((timeToMin(rec.time) ?? timeToMin(items.find(a => a.id === id).defaultTime)) + Number(btn.dataset.d)); TG.haptic("selection"); markDayDirty(iso); renderDay(); }; });
+    container.querySelectorAll("[data-now]").forEach(btn => { btn.onclick = () => { const n = new Date(); entry.items[btn.dataset.now].time = `${String(n.getHours()).padStart(2,"0")}:${String(n.getMinutes()).padStart(2,"0")}`; TG.haptic("impact", "light"); markDayDirty(iso); renderDay(); }; });
+    container.querySelectorAll("[data-pers]").forEach(btn => { btn.onclick = () => { const id = btn.dataset.pers; entry.items[id].persons = togglePersonList(entry.items[id].persons, btn.dataset.pid); if (!entry.items[id].persons.includes("other")) entry.items[id].otherText = ""; TG.haptic("selection"); markDayDirty(iso); renderDay(); }; });
+    container.querySelectorAll("[data-other-for]").forEach(inp => { inp.oninput = () => { getDayEntry(iso).items[inp.dataset.otherFor].otherText = inp.value; markDayDirty(iso); }; });
+    container.querySelectorAll("[data-custom-id]").forEach(inp => { inp.onchange = () => { if (inp.dataset.customId === "other_16") state.settings.custom16 = inp.value.trim() || "Другая конкретная активность (16)"; if (inp.dataset.customId === "other_17") state.settings.custom17 = inp.value.trim() || "Другая конкретная активность (17)"; markMetaDirty(); syncSettingsInputs(); renderDay(); }; });
+    const whInp = document.getElementById("inp-work-hours"); if (whInp) whInp.oninput = () => { getDayEntry(iso).workHours = whInp.value === "" ? null : Number(whInp.value); markDayDirty(iso); updateSideSleepWork(iso); };
+    const nhInp = document.getElementById("inp-nap-h"); if (nhInp) nhInp.oninput = () => { getDayEntry(iso).napHours = nhInp.value === "" ? null : Number(nhInp.value); markDayDirty(iso); };
+    const nmInp = document.getElementById("inp-nap-m"); if (nmInp) nmInp.oninput = () => { getDayEntry(iso).napMinutes = nmInp.value === "" ? null : Number(nmInp.value); markDayDirty(iso); };
+
+    const filledTotal = items.filter(a => ["done","na"].includes(entry.items[a.id]?.status)).length;
+    const hitsToday = items.filter(a => stats.perItem[a.id]?.dayMap?.[iso]?.isHit).length;
+    document.getElementById("day-ring").style.strokeDashoffset = String(175.93 * (1 - filledTotal / items.length));
+    document.getElementById("day-ring-val").textContent = `${filledTotal}/${items.length}`;
+    document.getElementById("day-hits-text").textContent = `В ритме (±45 мин): ${hitsToday}`;
+    const srmVal = state.mode === "srm5" ? stats.srm5Score : stats.srmFull, regCnt = state.mode === "srm5" ? stats.reg5Count : stats.regFullCount;
+    document.getElementById("day-srm-preview").textContent = regCnt ? `SRM: ${srmVal.toFixed(2)}` : "SRM: ≥3 дн.";
+    document.getElementById("day-status-text").textContent = filledTotal === 0 ? "Заполнение не начато" : filledTotal < Math.ceil(items.length * .5) ? "День частично заполнен" : filledTotal < items.length ? "Хорошее заполнение" : "Все пункты отмечены";
+    updateSideSleepWork(iso);
+
+    document.getElementById("ext-metrics-wrap").style.display = state.settings.showExtended ? "block" : "none";
+    const mg = document.getElementById("mood-grid");
+    mg.innerHTML = Array.from({ length: 11 }, (_, i) => i - 5).map(v => {
+      const act = entry.moodSRM === v, lbl = v > 0 ? `+${v}` : v < 0 ? `−${Math.abs(v)}` : "0";
+      return `<button type="button" class="mood-btn num ${act ? "active" : ""}" data-mood="${v}" style="${act ? `background:${moodColor(v)};` : ""}">${lbl}</button>`;
+    }).join("");
+    mg.querySelectorAll(".mood-btn").forEach(b => { b.onclick = () => { const v = Number(b.dataset.mood); entry.moodSRM = entry.moodSRM === v ? null : v; TG.haptic("impact", "light"); markDayDirty(iso); renderDay(); }; });
+    document.getElementById("mood-val-label").textContent = entry.moodSRM === null ? "не выбрано" : (entry.moodSRM > 0 ? `+${entry.moodSRM}` : String(entry.moodSRM));
+    [["sl-mood10","val-mood10",entry.mood10],["sl-energy","val-energy",entry.energy],["sl-anxiety","val-anxiety",entry.anxiety]].forEach(([s, l, v]) => {
+      document.getElementById(s).value = v === null ? 5 : v; document.getElementById(l).textContent = v === null ? "—" : `${v} / 10`;
+    });
+    document.getElementById("chk-meds").checked = Boolean(entry.meds);
+    document.getElementById("meds-label").textContent = state.settings.medsLabel || "Терапия принята по схеме";
+    const noteEl = document.getElementById("day-note"); if (document.activeElement !== noteEl) noteEl.value = entry.note || "";
+    const tg = document.getElementById("day-tags");
+    tg.innerHTML = DEFAULT_TAGS.map(t => `<button type="button" class="tag-btn ${(entry.tags || []).includes(t) ? "active" : ""}" data-tag="${escHtml(t)}">${escHtml(t)}</button>`).join("");
+    tg.querySelectorAll(".tag-btn").forEach(b => { b.onclick = () => { entry.tags = entry.tags || []; const i = entry.tags.indexOf(b.dataset.tag); if (i >= 0) entry.tags.splice(i, 1); else entry.tags.push(b.dataset.tag); TG.haptic("selection"); markDayDirty(iso); renderDay(); }; });
+  }
+  function updateSideSleepWork(iso) {
+    const sh = calcSleepHours(iso), wh = getWorkHoursVal(iso);
+    document.getElementById("day-sleep-text").textContent = sh !== null ? `Сон (п.1 → п.2): ${sh.toFixed(1)} ч` : "Сон (п.1 → п.2): —";
+    document.getElementById("day-work-text").textContent = wh !== null ? `Работа (п.7b): ${wh} ч` : "Работа (п.7b): —";
+  }
+
+  /* ====== РЕНДЕР НЕДЕЛИ И МОДАЛКИ ЯЧЕЙКИ ====== */
+  function renderWeek() {
+    const dates = getWeekDates(getWeekStart(state.selectedDate)), stats = computeFullStats(dates), items = getVisibleItems(), tISO = todayISO();
+    const zones = getZones(), persons = getPersons(), pMap = getPersonMap();
+    document.getElementById("week-label").textContent = `${formatDateShort(dates[0])} — ${formatDateShort(dates[6])}`;
+    document.getElementById("print-meta").textContent = `Период: ${formatDateShort(dates[0])}–${formatDateShort(dates[6])} · Режим: ${state.mode === "srm5" ? "SRM-5" : "Полный бланк (1–17, 7a/7b/9a)"}${state.settings.name ? ` · Код: ${state.settings.name}` : ""} · SRM = ${stats.srmFull.toFixed(2)} · SRM-5 = ${stats.srm5Score.toFixed(2)} · ALI = ${stats.aliFull}/${stats.aliFullMax}${stats.sleepAvg !== null ? ` · Ср. сон = ${stats.sleepAvg.toFixed(1)} ч` : ""}${stats.totalWorkHours ? ` · Работа = ${stats.totalWorkHours} ч` : ""}`;
+
+    let html = `<table class="matrix"><thead><tr><th class="act-col">Пункт бланка SRM</th>${dates.map((d, i) => `<th class="num ${d === tISO ? "today-col" : ""}">${WEEKDAYS_MON[i]}<br><span style="font-weight:500;font-size:10.5px;">${formatDateShort(d)}</span></th>`).join("")}<th>Привыч.<br>время</th><th>Попад.<br>(±45м)</th><th>Учёт</th></tr></thead><tbody>`;
+    for (const z of zones) {
+      const zItems = items.filter(a => a.zone === z.id);
+      if (!zItems.length) continue;
+      html += `<tr class="zone-band"><td colspan="11" style="border-left:4px solid ${z.color};color:${z.ink};background:${z.bg};">${escHtml(z.label)}</td></tr>`;
+      for (const it of zItems) {
+        const pst = stats.perItem[it.id];
+        html += `<tr><td class="act-col"><strong>${it.num}.</strong> ${escHtml(it.name)}${it.srm5 && state.mode === "full" ? ' <span class="anchor-tag">5</span>' : ""}</td>`;
+        for (const d of dates) {
+          const rec = state.entries[d]?.items?.[it.id];
+          if (rec?.status === "done" && pst.dayMap[d]) {
+            const dm = pst.dayMap[d];
+            const badges = (dm.persons || []).map(pid => { const p = pMap[pid]; return p ? `<span class="pbadge" style="--pbg:${p.bg};--pc:${p.color};--pc-ink:${p.ink};" title="${escHtml(p.label)}${pid === "other" && dm.otherText ? `: ${escHtml(dm.otherText)}` : ""}">${p.code}</span>` : ""; }).join("");
+            html += `<td class="cell-btn num ${dm.isHit ? "cell-hit" : "cell-miss"}" data-m-act="${it.id}" data-m-date="${d}"><div>${escHtml(dm.time)}</div>${badges ? `<div class="cell-pbadges">${badges}</div>` : ""}</td>`;
+          } else if (rec?.status === "na") html += `<td class="cell-btn cell-na" data-m-act="${it.id}" data-m-date="${d}">Н/П</td>`;
+          else html += `<td class="cell-btn cell-empty" data-m-act="${it.id}" data-m-date="${d}">—</td>`;
+        }
+        html += `<td class="num" style="font-weight:600;">${pst.habitualStr || "—"}</td><td class="num" style="font-weight:700;color:${pst.regular ? "var(--hit-ink)" : "var(--text-muted)"};">${pst.hits}/${pst.count}</td><td>${pst.regular ? '<span class="delta-badge delta-hit">Да</span>' : '<span style="color:var(--text-muted);font-size:11.5px;">Нет</span>'}</td></tr>`;
+        if (it.isWork && state.mode === "full") {
+          html += `<tr><td class="act-col" style="padding-left:26px;color:var(--text-secondary);"><strong>7b.</strong> Часов работы</td>${dates.map(d => { const wh = getWorkHoursVal(d); return `<td class="cell-btn num ${wh !== null ? "cell-dur" : "cell-empty"}" data-m-special="work_hours" data-m-date="${d}">${wh !== null ? `${wh} ч` : "—"}</td>`; }).join("")}<td colspan="3" class="num" style="text-align:left;padding-left:10px;color:var(--text-secondary);">Всего: <strong>${stats.totalWorkHours} ч</strong></td></tr>`;
+        }
+        if (it.isNap && state.mode === "full") {
+          html += `<tr><td class="act-col" style="padding-left:26px;color:var(--text-secondary);"><strong>9a.</strong> Длительность дневного сна</td>${dates.map(d => { const nm = getNapTotalMin(d); return `<td class="cell-btn num ${nm > 0 ? "cell-dur" : "cell-empty"}" data-m-special="nap_dur" data-m-date="${d}">${nm > 0 ? formatDurMin(nm) : "—"}</td>`; }).join("")}<td colspan="3" class="num" style="text-align:left;padding-left:10px;color:var(--text-secondary);">Всего: <strong>${formatDurMin(stats.totalNapMin)}</strong></td></tr>`;
+        }
+      }
+    }
+    html += `<tr class="summary-row"><td class="act-col">Ночной сон (п.1 → п.2)</td>${dates.map(d => { const sh = calcSleepHours(d); return `<td class="num">${sh !== null ? `${sh.toFixed(1)} ч` : "—"}</td>`; }).join("")}<td colspan="3" class="num" style="text-align:left;padding-left:10px;">Ср. ${stats.sleepAvg !== null ? `${stats.sleepAvg.toFixed(1)} ч` : "—"}</td></tr>`;
+    if (state.settings.showExtended) {
+      html += `<tr class="summary-row"><td class="act-col">Настроение (−5…+5)</td>${dates.map(d => { const m = state.entries[d]?.moodSRM; return (m === null || m === undefined) ? `<td style="color:var(--text-muted);">—</td>` : `<td class="num" style="color:${moodColor(m)};font-size:13px;">${m > 0 ? `+${m}` : m}</td>`; }).join("")}<td colspan="3" class="num" style="text-align:left;padding-left:10px;">SRM=${stats.srmFull.toFixed(2)} · SRM-5=${stats.srm5Score.toFixed(2)}</td></tr>`;
+    }
+    html += `</tbody></table>`;
+    const box = document.getElementById("matrix-container");
+    box.innerHTML = html;
+    box.querySelectorAll("[data-m-act]").forEach(td => { td.onclick = () => openItemModal(td.dataset.mDate, td.dataset.mAct); });
+    box.querySelectorAll("[data-m-special]").forEach(td => { td.onclick = () => openSpecialModal(td.dataset.mDate, td.dataset.mSpecial); });
+    document.getElementById("matrix-legend").innerHTML = `<span class="legend-item"><span class="swatch" style="background:var(--hit-bg);border-color:var(--hit-border);"></span>Попадание (±45 мин)</span><span class="legend-item"><span class="swatch" style="background:var(--miss-bg);border-color:var(--miss-border);"></span>Сдвиг (&gt;45 мин) / &lt;3 дн.</span><span class="legend-item"><span class="swatch" style="background:var(--na-bg);"></span>Н/П</span>${persons.map(p => `<span class="legend-item"><span class="pbadge" style="--pbg:${p.bg};--pc:${p.color};--pc-ink:${p.ink};">${p.code}</span>${escHtml(p.short)}</span>`).join("")}`;
+  }
+
+  function openItemModal(iso, itemId) {
+    const it = getAllTimedItems().find(a => a.id === itemId); if (!it) return;
+    const rec = getDayEntry(iso).items[itemId] || { status:"", time:it.defaultTime, persons:[], otherText:"" };
+    modalCtx = { kind:"item", iso, itemId, status:rec.status || "", persons:Array.isArray(rec.persons) ? [...rec.persons] : [] };
+    document.getElementById("modal-title").textContent = `${it.num}. ${it.name}`;
+    document.getElementById("modal-sub").textContent = formatDateLong(iso);
+    document.getElementById("m-status-wrap").style.display = "block";
+    document.getElementById("m-hours-fields").style.display = "none";
+    document.getElementById("m-nap-fields").style.display = "none";
+    document.getElementById("m-time").value = rec.time || it.defaultTime;
+    document.getElementById("m-other-text").value = rec.otherText || "";
+    syncItemModalUI(); TG.haptic("selection"); openModalById("cell-modal");
+  }
+  function openSpecialModal(iso, kind) {
+    const entry = getDayEntry(iso); modalCtx = { kind, iso };
+    document.getElementById("m-status-wrap").style.display = "none";
+    document.getElementById("m-time-fields").style.display = "none";
+    document.getElementById("modal-sub").textContent = formatDateLong(iso);
+    if (kind === "work_hours") {
+      document.getElementById("modal-title").textContent = "7b. Сколько часов вы работали?";
+      document.getElementById("m-hours-fields").style.display = "block";
+      document.getElementById("m-nap-fields").style.display = "none";
+      document.getElementById("m-work-hours").value = entry.workHours ?? "";
+    } else {
+      document.getElementById("modal-title").textContent = "9a. Длительность дневного сна";
+      document.getElementById("m-hours-fields").style.display = "none";
+      document.getElementById("m-nap-fields").style.display = "block";
+      document.getElementById("m-nap-h").value = entry.napHours ?? "";
+      document.getElementById("m-nap-m").value = entry.napMinutes ?? "";
+    }
+    TG.haptic("selection"); openModalById("cell-modal");
+  }
+  function syncItemModalUI() {
+    document.getElementById("m-empty").className = modalCtx.status === "" ? "active-na" : "";
+    document.getElementById("m-na").className = modalCtx.status === "na" ? "active-na" : "";
+    document.getElementById("m-yes").className = modalCtx.status === "done" ? "active-yes" : "";
+    document.getElementById("m-time-fields").style.display = modalCtx.status === "done" ? "block" : "none";
+    const mp = document.getElementById("m-persons");
+    mp.innerHTML = renderPersonChipsHTML(modalCtx.persons, "data-mpers", "m");
+    mp.querySelectorAll("[data-mpers]").forEach(b => { b.onclick = () => { modalCtx.persons = togglePersonList(modalCtx.persons, b.dataset.pid); TG.haptic("selection"); syncItemModalUI(); }; });
+    document.getElementById("m-other-wrap").style.display = modalCtx.persons.includes("other") ? "block" : "none";
+  }
+
+  /* ====== РЕНДЕР АНАЛИТИКИ ====== */
+  function renderAnalytics() {
+    const weekDates = getWeekDates(getWeekStart(state.selectedDate)), stats = computeFullStats(weekDates), pal = getChartPalette();
+    const rangeDates = state.analyticsRange === 28 ? Array.from({ length: 28 }, (_, i) => addDays(weekDates[6], i - 27)) : weekDates;
+    document.getElementById("an-label").textContent = state.analyticsRange === 28 ? `${formatDateShort(rangeDates[0])} — ${formatDateShort(rangeDates[27])} (4 нед.)` : `${formatDateShort(weekDates[0])} — ${formatDateShort(weekDates[6])}`;
+    const band = s => s === 0 ? "Нет якорей с ≥3 попад." : s < 2.5 ? "Нерегулярный ритм" : s < 3.5 ? "Умеренная регулярность" : "Устойчивый ритм";
+    const alonePct = stats.activitiesWithPersons ? Math.round((stats.aloneActivities / stats.activitiesWithPersons) * 100) : 0;
+    const topP = getPersons().filter(p => p.id !== "alone").map(p => ({ p, c: stats.personCounts[p.id] || 0 })).sort((a, b) => b.c - a.c)[0];
+
+    document.getElementById("kpi-strip").innerHTML = `
+      <div class="kpi" style="--kpi-color:${cssVar("--accent","#0F766E")};"><div class="kpi-label">Индекс SRM (бланк CMU)</div><div class="kpi-value num">${stats.srmFull.toFixed(2)}<span style="font-size:15px;font-weight:600;color:var(--text-muted);"> / 7</span></div><div class="kpi-note">${band(stats.srmFull)} · ${stats.regFullCount} рег.</div><div class="kpi-bar"><span style="width:${Math.min(100,(stats.srmFull/7)*100)}%"></span></div></div>
+      <div class="kpi" style="--kpi-color:${pal.zDay};"><div class="kpi-label">Индекс SRM-5 (якоря IPSRT)</div><div class="kpi-value num">${stats.srm5Score.toFixed(2)}<span style="font-size:15px;font-weight:600;color:var(--text-muted);"> / 7</span></div><div class="kpi-note">${band(stats.srm5Score)} · ${stats.reg5Count}/5 якорей</div><div class="kpi-bar"><span style="width:${Math.min(100,(stats.srm5Score/7)*100)}%"></span></div></div>
+      <div class="kpi" style="--kpi-color:${pal.zSleep};"><div class="kpi-label">Сон (п.1 → п.2) и работа (п.7b)</div><div class="kpi-value num">${stats.sleepAvg !== null ? `${stats.sleepAvg.toFixed(1)} ч` : "—"}</div><div class="kpi-note num">Работа: ${stats.totalWorkHours} ч (${stats.workDays} дн.) · Дневн. сон: ${formatDurMin(stats.totalNapMin)}</div><div class="kpi-bar"><span style="width:${stats.sleepAvg !== null ? Math.min(100,(stats.sleepAvg/10)*100) : 0}%"></span></div></div>
+      <div class="kpi" style="--kpi-color:${pal.zEvening};"><div class="kpi-label">Социальная картина</div><div class="kpi-value num">${stats.activitiesWithPersons ? `${100 - alonePct}%` : "—"}<span style="font-size:13.5px;font-weight:600;color:var(--text-muted);"> с людьми</span></div><div class="kpi-note">${stats.activitiesWithPersons ? `Один: ${alonePct}%${topP && topP.c ? ` · чаще: ${escHtml(topP.p.short)}` : ""}` : "Нет отметок участников"}</div><div class="kpi-bar"><span style="width:${stats.activitiesWithPersons ? (100 - alonePct) : 0}%"></span></div></div>`;
+
+    renderTimelineSVG(weekDates, stats, pal);
+    renderMoodSVG(rangeDates, pal);
+    renderPersonsChart(stats);
+    renderBars(stats, pal);
+    renderInsights(weekDates, stats);
+  }
+
+  function renderTimelineSVG(weekDates, stats, pal) {
+    const MIN_X = -240, MAX_X = 1440, W = 940, H = 264, L = 78, R = 18, T = 28, B = 36, plotW = W - L - R, plotH = H - T - B;
+    const toX = v => L + ((Math.max(MIN_X, Math.min(MAX_X, v)) - MIN_X) / (MAX_X - MIN_X)) * plotW;
+    const bedX = m => m >= 1080 ? m - 1440 : m;
+    const missCol = cssVar("--miss", "#F59E0B");
+    const anchors = [
+      { id:"bed_last", name:"Сон (п.1)", color:pal.zSleep, isBed:true },
+      { id:"get_up", name:"Подъём (п.2)", color:pal.zMorning },
+      { id:"first_contact", name:"Контакт (п.3)", color:missCol },
+      { id:"go_outside", name:"Улица (п.6)", color:pal.napBar },
+      { id:"start_work", name:"Работа (п.7a)", color:pal.zDay },
+      { id:"dinner", name:"Ужин (п.11)", color:pal.zEvening },
+      { id:"exercise", name:"Активн. (п.12)", color:pal.zCustom }
+    ];
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Суточная карта сна и ключевых якорей">`;
+    s += `<rect x="${toX(-240).toFixed(1)}" y="${T}" width="${(toX(420) - toX(-240)).toFixed(1)}" height="${plotH}" fill="${pal.nightBg}" opacity="0.85"/>`;
+    for (let t = -240; t <= 1440; t += 120) {
+      const x = toX(t), hr = ((t / 60) % 24 + 24) % 24;
+      s += `<line x1="${x.toFixed(1)}" y1="${T}" x2="${x.toFixed(1)}" y2="${T + plotH}" stroke="${t === 0 ? pal.midnight : pal.grid}" stroke-width="${t === 0 ? 1.3 : 1}" stroke-dasharray="${t === 0 ? "3 3" : ""}"/>`;
+      s += `<text x="${x.toFixed(1)}" y="${T + plotH + 16}" text-anchor="middle" font-size="10.5" fill="${pal.axis}">${String(hr).padStart(2,"0")}:00</text>`;
+    }
+    [{ id:"bed_last", c:pal.zSleep, b:true },{ id:"get_up", c:pal.zMorning },{ id:"first_contact", c:missCol },{ id:"start_main", c:pal.zDay },{ id:"dinner", c:pal.zEvening }].forEach(bs => {
+      const st = stats.srm5Per[bs.id];
+      if (st?.habitual !== null) {
+        const cx = bs.b ? bedX(st.habitual) : st.habitual, x1 = toX(cx - 45), x2 = toX(cx + 45);
+        s += `<rect x="${x1.toFixed(1)}" y="${T}" width="${Math.max(3, x2 - x1).toFixed(1)}" height="${plotH}" fill="${bs.c}" opacity="${isDarkActive() ? "0.16" : "0.11"}"/>`;
+      }
+    });
+    weekDates.forEach((iso, i) => {
+      const y = T + (i + .5) * (plotH / 7);
+      s += `<line x1="${L}" y1="${y.toFixed(1)}" x2="${L + plotW}" y2="${y.toFixed(1)}" stroke="${pal.grid}" stroke-width="0.8" opacity="0.8"/>`;
+      s += `<text x="${L - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11.5" font-weight="600" fill="${pal.label}">${WEEKDAYS_MON[i]} ${formatDateShort(iso)}</text>`;
+      const e = state.entries[iso]; if (!e) return;
+      const bR = e.items?.bed_last, wR = e.items?.get_up;
+      if (bR?.status === "done" && bR.time && wR?.status === "done" && wR.time) {
+        const bm = timeToMin(bR.time), wm = timeToMin(wR.time);
+        if (bm !== null && wm !== null) {
+          const bx = toX(bedX(bm)), wx = toX(wm), sh = calcSleepHours(iso);
+          if (wx > bx) s += `<rect x="${bx.toFixed(1)}" y="${(y - 6).toFixed(1)}" width="${(wx - bx).toFixed(1)}" height="12" rx="6" fill="${pal.sleepBar}" opacity="${isDarkActive() ? "0.34" : "0.28"}"><title>Сон ${formatDateShort(iso)}: ${bR.time} → ${wR.time}${sh ? ` (${sh.toFixed(1)} ч)` : ""}</title></rect>`;
+        }
+      }
+      const nR = e.items?.nap, nmD = getNapTotalMin(iso);
+      if (nR?.status === "done" && nR.time) {
+        const ns = timeToMin(nR.time);
+        if (ns !== null) {
+          const nx1 = toX(ns), nx2 = toX(ns + Math.max(20, nmD));
+          s += `<rect x="${nx1.toFixed(1)}" y="${(y - 5).toFixed(1)}" width="${Math.max(8, nx2 - nx1).toFixed(1)}" height="10" rx="5" fill="${pal.napBar}" opacity="0.48"><title>Дневной сон: ${nR.time}${nmD ? ` (${formatDurMin(nmD)})` : ""}</title></rect>`;
+        }
+      }
+      for (const a of anchors) {
+        const rec = e.items?.[a.id];
+        if (rec?.status === "done" && rec.time) {
+          const m = timeToMin(rec.time);
+          if (m !== null) {
+            const x = toX(a.isBed ? bedX(m) : m), hit = stats.perItem[a.id]?.dayMap?.[iso]?.isHit;
+            s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${hit ? 5.8 : 5.2}" fill="${a.color}" stroke="${hit ? pal.dotStroke : pal.dotStrokeMiss}" stroke-width="${hit ? 1.8 : 1.5}"><title>${WEEKDAYS_MON[i]} ${formatDateShort(iso)} · ${a.name}: ${rec.time}${hit ? " (в ритме ±45м)" : ""}</title></circle>`;
+          }
+        }
+      }
+    });
+    let lx = L;
+    for (const a of anchors) { s += `<circle cx="${lx + 5}" cy="12" r="4.5" fill="${a.color}"/><text x="${lx + 13}" y="15.5" font-size="11" font-weight="600" fill="${pal.label}">${a.name}</text>`; lx += 116; }
+    s += `<text x="${L}" y="${H - 3}" font-size="10.5" fill="${pal.axis}">00:00 отмечен пунктиром · синяя полоса — сон (п.1→п.2) · голубая — дневной сон (п.9+9a) · обводка — попадание в ±45 мин.</text></svg>`;
+    document.getElementById("chart-timeline").innerHTML = s;
+  }
+
+  function renderMoodSVG(dates, pal) {
+    const W = 620, H = 248, L = 40, R = 34, T = 26, B = 32, plotW = W - L - R, plotH = H - T - B, n = dates.length;
+    const xAt = i => n === 1 ? L + plotW / 2 : L + (i / (n - 1)) * plotW;
+    const yMood = v => T + ((5 - v) / 10) * plotH, yTen = v => T + ((10 - v) / 10) * plotH;
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Динамика настроения, энергии и тревоги">`;
+    [-5,-2.5,0,2.5,5].forEach(v => {
+      const y = yMood(v);
+      s += `<line x1="${L}" y1="${y.toFixed(1)}" x2="${L + plotW}" y2="${y.toFixed(1)}" stroke="${v === 0 ? pal.gridStrong : pal.grid}" stroke-width="${v === 0 ? 1.4 : 1}" stroke-dasharray="${v === 0 ? "4 3" : ""}"/>`;
+      if (Number.isInteger(v)) {
+        s += `<text x="${L - 7}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="${pal.moodLine}">${v > 0 ? `+${v}` : v}</text>`;
+        s += `<text x="${L + plotW + 7}" y="${(y + 4).toFixed(1)}" text-anchor="start" font-size="10.5" fill="${pal.axis}">${Math.round(v + 5)}</text>`;
+      }
+    });
+    const step = n > 10 ? 4 : 1;
+    dates.forEach((iso, i) => { if (i % step === 0 || i === n - 1) { const d = parseISO(iso); s += `<text x="${xAt(i).toFixed(1)}" y="${T + plotH + 18}" text-anchor="middle" font-size="10.5" fill="${pal.axis}">${n <= 7 ? `${WEEKDAYS_SHORT[d.getDay()]} ${d.getDate()}` : formatDateShort(iso)}</text>`; } });
+    const mk = fn => { let d = "", o = false; dates.forEach((iso, i) => { const v = fn(state.entries[iso]); if (v === null || v === undefined) { o = false; return; } d += `${o ? "L" : "M"}${xAt(i).toFixed(1)},${v.toFixed(1)} `; o = true; }); return d.trim(); };
+    const pA = mk(e => e?.anxiety !== null && e?.anxiety !== undefined ? yTen(e.anxiety) : null);
+    const pE = mk(e => e?.energy !== null && e?.energy !== undefined ? yTen(e.energy) : null);
+    const pM = mk(e => e?.moodSRM !== null && e?.moodSRM !== undefined ? yMood(e.moodSRM) : null);
+    if (pA) s += `<path d="${pA}" fill="none" stroke="${pal.anxietyLine}" stroke-width="2" stroke-dasharray="5 3" opacity="0.88"/>`;
+    if (pE) s += `<path d="${pE}" fill="none" stroke="${pal.energyLine}" stroke-width="2" opacity="0.9"/>`;
+    if (pM) s += `<path d="${pM}" fill="none" stroke="${pal.moodLine}" stroke-width="2.8" stroke-linejoin="round"/>`;
+    dates.forEach((iso, i) => { const m = state.entries[iso]?.moodSRM; if (m !== null && m !== undefined) s += `<circle cx="${xAt(i).toFixed(1)}" cy="${yMood(m).toFixed(1)}" r="4.2" fill="${moodColor(m)}" stroke="${pal.dotStroke}" stroke-width="1.4"><title>${formatDateShort(iso)} · Настроение: ${m > 0 ? `+${m}` : m}</title></circle>`; });
+    if (!pM && !pE && !pA) s += `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" font-size="13" fill="${pal.axis}">Отметьте настроение в разделе «День», чтобы увидеть график</text>`;
+    s += `<line x1="${L}" y1="11" x2="${L+16}" y2="11" stroke="${pal.moodLine}" stroke-width="2.8"/><text x="${L+21}" y="14.5" font-size="11.5" font-weight="600" fill="${pal.label}">Настроение</text><line x1="${L+116}" y1="11" x2="${L+132}" y2="11" stroke="${pal.energyLine}" stroke-width="2"/><text x="${L+137}" y="14.5" font-size="11.5" font-weight="600" fill="${pal.label}">Энергия</text><line x1="${L+212}" y1="11" x2="${L+228}" y2="11" stroke="${pal.anxietyLine}" stroke-width="2" stroke-dasharray="4 2"/><text x="${L+233}" y="14.5" font-size="11.5" font-weight="600" fill="${pal.label}">Тревога</text></svg>`;
+    document.getElementById("chart-mood").innerHTML = s;
+  }
+
+  function renderPersonsChart(stats) {
+    const base = stats.activitiesWithPersons || 0, box = document.getElementById("chart-persons");
+    if (!base) { box.innerHTML = `<div style="padding:36px 8px;text-align:center;color:var(--text-muted);font-size:13px;">Отметьте участников в пунктах бланка, чтобы увидеть распределение окружения.</div>`; return; }
+    const rows = getPersons().map(p => ({ p, c: stats.personCounts[p.id] || 0 })), maxC = Math.max(1, ...rows.map(r => r.c));
+    box.innerHTML = rows.map(r => `<div class="bar-row" style="grid-template-columns:138px 1fr 74px;"><div class="bar-name">${escHtml(r.p.label)}</div><div class="bar-track"><div class="bar-fill" style="width:${(r.c / maxC) * 100}%;background:${r.p.color};"></div></div><div class="bar-val num">${r.c} (${Math.round((r.c / base) * 100)}%)</div></div>`).join("") + `<p class="help-text" style="margin-top:8px;">Сумма процентов может превышать 100%, так как в одном пункте можно отметить несколько категорий (всего активностей с отметками: ${base}).</p>`;
+  }
+
+  function renderBars(stats, pal) {
+    const zc = id => id === "sleep" ? pal.zSleep : id === "morning" ? pal.zMorning : id === "day" ? pal.zDay : id === "evening" ? pal.zEvening : pal.zCustom;
+    document.getElementById("chart-bars").innerHTML = Object.values(stats.perItem).sort((a, b) => b.hits - a.hits || b.count - a.count).map(p => `<div class="bar-row"><div class="bar-name" title="${escHtml(p.item.name)}"><strong>${p.item.num}.</strong> ${escHtml(p.item.name)}</div><div class="bar-track"><div class="bar-fill" style="width:${(p.hits / 7) * 100}%;background:${p.regular ? zc(p.item.zone) : pal.barEmpty};"></div></div><div class="bar-val num">${p.hits} / 7</div></div>`).join("");
+  }
+
+  function renderInsights(weekDates, stats) {
+    const list = [];
+    if (!stats.aliFull) { document.getElementById("insights-list").innerHTML = `<li>За выбранную неделю пока нет заполненных пунктов. После 3+ дней здесь появятся сводные наблюдения.</li>`; return; }
+    if (stats.sleepDays) list.push(`<strong>Ночной сон (п.1 → п.2):</strong> среднее <span class="num">${stats.sleepAvg.toFixed(1)} ч</span> (диапазон <span class="num">${stats.sleepMin.toFixed(1)}–${stats.sleepMax.toFixed(1)} ч</span> за ${stats.sleepDays} дн.).`);
+    if (stats.workDays) list.push(`<strong>Работа (п.7b):</strong> <span class="num">${stats.totalWorkHours} ч</span> за ${stats.workDays} дн. (в среднем <span class="num">${(stats.totalWorkHours / stats.workDays).toFixed(1)} ч/д</span>).`);
+    if (stats.napDays) list.push(`<strong>Дневной сон (п.9 / 9a):</strong> ${stats.napDays} дн., суммарно <span class="num">${formatDurMin(stats.totalNapMin)}</span>.`);
+    const wake = stats.perItem.get_up; if (wake?.count >= 2) list.push(`<strong>Подъём (п.2):</strong> привычно около <span class="num">${wake.habitualStr || "—"}</span>, попаданий в ±45 мин — <span class="num">${wake.hits}/${wake.count}</span>.`);
+    const m5 = Object.values(stats.srm5Per).filter(p => !p.regular).map(p => p.anchor.name);
+    list.push(m5.length ? `<strong>Якоря SRM-5 (&lt;3 попаданий):</strong> ${m5.map(escHtml).join(", ")}.` : `<strong>Якоря SRM-5:</strong> все 5 ключевых якорей набрали ≥3 попаданий в ±45 мин.`);
+    const moods = weekDates.map(d => state.entries[d]?.moodSRM).filter(v => v !== null && v !== undefined);
+    if (moods.length >= 2) { const avg = moods.reduce((a, b) => a + b, 0) / moods.length; list.push(`<strong>Настроение (−5…+5):</strong> среднее <span class="num">${avg > 0 ? `+${avg.toFixed(1)}` : avg.toFixed(1)}</span> (от ${Math.min(...moods)} до ${Math.max(...moods)}).`); }
+    document.getElementById("insights-list").innerHTML = list.map(x => `<li>${x}</li>`).join("");
+  }
+
+  /* ====== СВОДКА, ЭКСПОРТ, ОЧИСТКА ====== */
+  function buildTextSummary() {
+    const dates = getWeekDates(getWeekStart(state.selectedDate)), stats = computeFullStats(dates);
+    const L = ["Сводка дневника социальных ритмов (SRM, бланк CMU)"];
+    if (state.settings.name) L.push(`Код / имя: ${state.settings.name}`);
+    L.push(`Период: ${formatDateShort(dates[0])} — ${formatDateShort(dates[6])}`, `SRM (полный бланк): ${stats.srmFull.toFixed(2)} / 7 (регулярных пунктов: ${stats.regFullCount})`, `SRM-5 (5 якорей): ${stats.srm5Score.toFixed(2)} / 7 (${stats.reg5Count}/5)`, `ALI (выполнено отметок): ${stats.aliFull} / ${stats.aliFullMax}`);
+    if (stats.sleepAvg !== null) L.push(`Ночной сон (п.1 → п.2): ср. ${stats.sleepAvg.toFixed(1)} ч (${stats.sleepMin.toFixed(1)}–${stats.sleepMax.toFixed(1)} ч)`);
+    if (stats.totalWorkHours > 0) L.push(`Работа (п.7b): ${stats.totalWorkHours} ч (${stats.workDays} дн.)`);
+    if (stats.totalNapMin > 0) L.push(`Дневной сон (п.9/9a): ${formatDurMin(stats.totalNapMin)} (${stats.napDays} дн.)`);
+    L.push("", "Ключевые якоря SRM-5 (привычное время / попаданий):");
+    for (const p of Object.values(stats.srm5Per)) L.push(`- ${p.anchor.name}: ${p.habitualStr || "—"} (${p.hits}/${p.count})`);
+    const moods = dates.map(d => state.entries[d]?.moodSRM).filter(v => v !== null && v !== undefined);
+    if (moods.length) { const avg = moods.reduce((a, b) => a + b, 0) / moods.length; L.push("", `Настроение (−5…+5): ср. ${avg > 0 ? `+${avg.toFixed(1)}` : avg.toFixed(1)} (диапазон ${Math.min(...moods)}…${Math.max(...moods)})`); }
+    return L.join("\n");
+  }
+  function copyWithFallback(txt, msg) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") navigator.clipboard.writeText(txt).then(() => toast(msg || "Скопировано")).catch(() => fbCopy(txt, msg));
+    else fbCopy(txt, msg);
+  }
+  function fbCopy(txt, msg) {
+    const ta = document.createElement("textarea"); ta.value = txt; ta.style.cssText = "position:fixed;left:-9999px"; ta.setAttribute("readonly", "");
+    document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand("copy"); } catch {} ta.remove();
+    toast(ok ? (msg || "Скопировано") : "Не удалось скопировать автоматически");
+  }
+  function buildExportPayload() {
+    const clean = {};
+    for (const iso of Object.keys(state.entries).sort()) { const e = state.entries[iso]; if (!e || e._demo) continue; const cd = compactDay(e); if (cd) clean[iso] = cd; }
+    return { schemaVer:SCHEMA_VER, exportedAt:new Date().toISOString(), mode:state.mode, analyticsRange:state.analyticsRange, settings:state.settings, entries:clean };
+  }
+  function applyImportedObject(parsed) {
+    if (!parsed || typeof parsed !== "object" || typeof parsed.entries !== "object") throw new Error("bad");
+    const now = Date.now(), incoming = {}; let cnt = 0;
+    for (const [iso, rec] of Object.entries(parsed.entries)) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(iso) || !rec || typeof rec !== "object") continue;
+      const ex = expandDay(rec); ex.updatedAt = Number(rec.updatedAt || now); incoming[iso] = ex; cnt++;
+    }
+    for (const k of Object.keys(state.entries)) if (state.entries[k]?._demo) delete state.entries[k];
+    state.isDemo = false; state.entries = { ...state.entries, ...incoming };
+    if (parsed.mode === "srm5" || parsed.mode === "full") state.mode = parsed.mode;
+    if (Number(parsed.analyticsRange) === 28 || Number(parsed.analyticsRange) === 7) state.analyticsRange = Number(parsed.analyticsRange);
+    if (parsed.settings && typeof parsed.settings === "object") state.settings = { ...makeDefaultSettings(), ...parsed.settings };
+    saveLocalCache();
+    if (cloudReady) { metaDirty = true; Object.keys(incoming).forEach(iso => dirtyDates.add(iso)); scheduleCloudFlush(); }
+    applyTheme(); renderAll(); return cnt;
+  }
+  function downloadFile(name, content, mime) {
+    try {
+      const url = URL.createObjectURL(new Blob([content], { type: mime })), a = document.createElement("a");
+      a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000); return true;
+    } catch { toast("Скачивание недоступно — используйте «Копия текстом (JSON)»"); return false; }
+  }
+  function exportCSV() {
+    const dates = Object.keys(state.entries).sort(), items = getAllTimedItems(), pMap = getPersonMap();
+    const head = ["Дата","Сон (ч)","Работа 7b (ч)","Дневн. сон 9a (мин)","Настроение SRM","Настроение 0-10","Энергия","Тревога","Терапия","Теги","Заметка"];
+    for (const it of items) head.push(`${it.num}. ${it.name} (время/статус)`, `${it.num}. ${it.name} (участники)`);
+    const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`, rows = [head.map(esc).join(";")];
+    for (const d of dates) {
+      const e = state.entries[d], sh = calcSleepHours(d);
+      const r = [d, sh !== null ? sh.toFixed(1) : "", e.workHours ?? "", getNapTotalMin(d) || "", e.moodSRM ?? "", e.mood10 ?? "", e.energy ?? "", e.anxiety ?? "", e.meds ? "Да" : "Нет", (e.tags || []).join(", "), e.note || ""];
+      for (const it of items) {
+        const rec = e.items?.[it.id];
+        if (rec?.status === "done") r.push(rec.time || "", (rec.persons || []).map(pid => (pMap[pid]?.short || pid) + (pid === "other" && rec.otherText ? ` (${rec.otherText})` : "")).join(", "));
+        else if (rec?.status === "na") r.push("Н/П", "");
+        else r.push("", "");
+      }
+      rows.push(r.map(esc).join(";"));
+    }
+    if (downloadFile(`srm-cmu-diary-${todayISO()}.csv`, "\uFEFF" + rows.join("\r\n"), "text/csv;charset=utf-8")) toast("CSV сохранён");
+  }
+  async function clearAllData() {
+    if (flushTimer) { clearTimeout(flushTimer); flushTimer = null; }
+    dirtyDates.clear(); metaDirty = false; state = makeDefaultState();
+    try { localStorage.removeItem(STORAGE_KEY); } catch {}
+    if (cloudReady) {
+      try {
+        const keys = await TG.cloudGetKeys(), toDel = keys.filter(k => k === CLOUD_META_KEY || k.startsWith(CLOUD_DAY_PREFIX));
+        for (const batch of chunkArr(toDel, CLOUD_BATCH)) await TG.cloudRemoveItems(batch);
+        setSyncLabel("Сохранено", "saved");
+      } catch { setSyncLabel("Только на устройстве", "error"); }
+    } else setSyncLabel("Только на устройстве", "normal");
+    applyTheme(); renderAll(); TG.haptic("notify", "success"); toast("Все записи удалены");
+  }
+  function syncSettingsInputs() {
+    document.getElementById("opt-name").value = state.settings.name || "";
+    document.getElementById("opt-custom-16").value = state.settings.custom16 || "";
+    document.getElementById("opt-custom-17").value = state.settings.custom17 || "";
+    document.getElementById("opt-meds-label").value = state.settings.medsLabel || "";
+    document.getElementById("opt-theme").value = state.settings.theme || (TG.isTg ? "auto" : "default");
+    document.getElementById("opt-ext").checked = Boolean(state.settings.showExtended);
+    const metaEl = document.getElementById("storage-meta");
+    if (metaEl) metaEl.textContent = `Реальных дней: ${countRealDays()}. Режим: ${cloudReady ? "Telegram CloudStorage + локальный кэш" : "Только память этого устройства (localStorage)"}.`;
+  }
+  function toast(msg) {
+    const el = document.getElementById("toast"); el.textContent = msg; el.classList.add("show");
+    clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2800);
+  }
+  function syncTabsUI() {
+    document.querySelectorAll(".tab[data-tab]").forEach(b => { const a = b.dataset.tab === activeTab; b.classList.toggle("active", a); if (b.getAttribute("role") === "tab") b.setAttribute("aria-selected", a ? "true" : "false"); });
+    document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === `view-${activeTab}`));
+  }
+  function renderAll() {
+    document.getElementById("mode-full").classList.toggle("active", state.mode === "full");
+    document.getElementById("mode-srm5").classList.toggle("active", state.mode === "srm5");
+    document.getElementById("wk-mode-full").classList.toggle("active", state.mode === "full");
+    document.getElementById("wk-mode-srm5").classList.toggle("active", state.mode === "srm5");
+    document.getElementById("range-7").classList.toggle("active", state.analyticsRange === 7);
+    document.getElementById("range-28").classList.toggle("active", state.analyticsRange === 28);
+    syncTabsUI(); syncSettingsInputs(); renderBanner();
+    setSyncLabel(state.isDemo ? "Демо-режим" : currentSyncText, state.isDemo ? "normal" : currentSyncTone);
+    if (activeTab === "day") renderDay();
+    if (activeTab === "week") renderWeek();
+    if (activeTab === "analytics") renderAnalytics();
+    if (activeTab === "settings") document.getElementById("summary-preview").textContent = buildTextSummary();
+  }
+
+  /* ====== СОБЫТИЯ ====== */
+  document.querySelectorAll(".tab[data-tab]").forEach(btn => { btn.onclick = () => { activeTab = btn.dataset.tab; TG.haptic("selection"); renderAll(); window.scrollTo({ top:0, behavior:"auto" }); }; });
+  const setMode = m => { state.mode = m; TG.haptic("selection"); markMetaDirty(); renderAll(); };
+  document.getElementById("mode-full").onclick = () => setMode("full");
+  document.getElementById("mode-srm5").onclick = () => setMode("srm5");
+  document.getElementById("wk-mode-full").onclick = () => setMode("full");
+  document.getElementById("wk-mode-srm5").onclick = () => setMode("srm5");
+  document.getElementById("range-7").onclick = () => { state.analyticsRange = 7; TG.haptic("selection"); markMetaDirty(); renderAll(); };
+  document.getElementById("range-28").onclick = () => { state.analyticsRange = 28; TG.haptic("selection"); markMetaDirty(); renderAll(); };
+
+  document.getElementById("btn-print").onclick = () => {
+    if (TG.isTg) {
+      document.getElementById("backup-title").textContent = "Печать таблицы A4";
+      document.getElementById("backup-sub").textContent = "Ограничение Telegram WebView";
+      document.getElementById("backup-json-pane").style.display = "none";
+      document.getElementById("backup-print-pane").style.display = "block";
+      document.getElementById("btn-open-browser").style.display = /^https:\/\//i.test(window.location.href) ? "" : "none";
+      openModalById("backup-modal"); return;
+    }
+    activeTab = "week"; syncTabsUI(); renderWeek(); window.print();
+  };
+  document.getElementById("btn-open-browser").onclick = () => { if (!TG.openLink(window.location.href)) toast("Откройте этот файл в браузере по HTTPS-ссылке для печати"); };
+
+  document.getElementById("day-prev").onclick = () => { state.selectedDate = addDays(state.selectedDate, -1); TG.haptic("selection"); renderAll(); };
+  document.getElementById("day-next").onclick = () => { state.selectedDate = addDays(state.selectedDate, 1); TG.haptic("selection"); renderAll(); };
+  document.getElementById("day-today").onclick = () => { state.selectedDate = todayISO(); TG.haptic("selection"); renderAll(); };
+  document.getElementById("day-picker").onchange = e => { if (e.target.value) { state.selectedDate = e.target.value; renderAll(); } };
+  document.getElementById("week-prev").onclick = () => { state.selectedDate = addDays(state.selectedDate, -7); TG.haptic("selection"); renderAll(); };
+  document.getElementById("week-next").onclick = () => { state.selectedDate = addDays(state.selectedDate, 7); TG.haptic("selection"); renderAll(); };
+  document.getElementById("week-today").onclick = () => { state.selectedDate = todayISO(); TG.haptic("selection"); renderAll(); };
+  document.getElementById("an-prev").onclick = () => { state.selectedDate = addDays(state.selectedDate, -7); TG.haptic("selection"); renderAll(); };
+  document.getElementById("an-next").onclick = () => { state.selectedDate = addDays(state.selectedDate, 7); TG.haptic("selection"); renderAll(); };
+
+  document.getElementById("btn-next-save").onclick = () => { TG.haptic("selection"); state.selectedDate = addDays(state.selectedDate, 1); renderAll(); window.scrollTo({ top:0, behavior:"smooth" }); };
+  document.getElementById("btn-copy-prev").onclick = () => {
+    const prev = state.entries[addDays(state.selectedDate, -1)];
+    if (!prev || !Object.keys(prev.items || {}).length) { toast("Во вчерашнем дне нет сохранённых записей"); return; }
+    const curr = getDayEntry(state.selectedDate);
+    for (const [k, v] of Object.entries(prev.items)) if (v && (v.status === "done" || v.status === "na")) curr.items[k] = cloneObj(v);
+    if (prev.workHours !== undefined) curr.workHours = prev.workHours;
+    TG.haptic("impact", "light"); markDayDirty(state.selectedDate); renderAll();
+    toast("Время и отметки участников скопированы из вчерашнего дня");
+  };
+
+  [["sl-mood10","mood10","val-mood10"],["sl-energy","energy","val-energy"],["sl-anxiety","anxiety","val-anxiety"]].forEach(([sid, key, lid]) => {
+    document.getElementById(sid).oninput = e => { const v = Number(e.target.value); getDayEntry(state.selectedDate)[key] = v; document.getElementById(lid).textContent = `${v} / 10`; markDayDirty(state.selectedDate); };
+  });
+  document.getElementById("chk-meds").onchange = e => { getDayEntry(state.selectedDate).meds = e.target.checked; TG.haptic("selection"); markDayDirty(state.selectedDate); };
+  document.getElementById("day-note").oninput = e => { getDayEntry(state.selectedDate).note = e.target.value; markDayDirty(state.selectedDate); };
+
+  // Модалка ячейки
+  document.getElementById("m-empty").onclick = () => { modalCtx.status = ""; TG.haptic("selection"); syncItemModalUI(); };
+  document.getElementById("m-na").onclick = () => { modalCtx.status = "na"; TG.haptic("selection"); syncItemModalUI(); };
+  document.getElementById("m-yes").onclick = () => { modalCtx.status = "done"; TG.haptic("selection"); syncItemModalUI(); };
+  document.getElementById("modal-close").onclick = () => closeModalById("cell-modal");
+  document.getElementById("modal-cancel").onclick = () => closeModalById("cell-modal");
+  document.getElementById("cell-modal").onclick = e => { if (e.target.id === "cell-modal") closeModalById("cell-modal"); };
+  document.getElementById("modal-save").onclick = () => {
+    if (!modalCtx) return;
+    const entry = getDayEntry(modalCtx.iso);
+    if (modalCtx.kind === "work_hours") {
+      const v = document.getElementById("m-work-hours").value;
+      entry.workHours = v === "" ? null : Number(v);
+    } else if (modalCtx.kind === "nap_dur") {
+      const vh = document.getElementById("m-nap-h").value, vm = document.getElementById("m-nap-m").value;
+      const nh = vh === "" ? null : Number(vh), nm = vm === "" ? null : Number(vm);
+      entry.napHours = nh; entry.napMinutes = nm;
+      if ((nh || 0) > 0 || (nm || 0) > 0) {
+        if (!entry.items.nap) entry.items.nap = { status:"done", time:"15:00", persons:[], otherText:"" };
+        else if (entry.items.nap.status !== "done") { entry.items.nap.status = "done"; if (!entry.items.nap.time) entry.items.nap.time = "15:00"; }
+      }
+    } else {
+      if (modalCtx.status === "done") entry.items[modalCtx.itemId] = { status:"done", time:document.getElementById("m-time").value || "09:00", persons:modalCtx.persons, otherText:modalCtx.persons.includes("other") ? document.getElementById("m-other-text").value.trim() : "" };
+      else if (modalCtx.status === "na") entry.items[modalCtx.itemId] = { status:"na", time:"", persons:[], otherText:"" };
+      else delete entry.items[modalCtx.itemId];
+    }
+    TG.haptic("impact", "light"); markDayDirty(modalCtx.iso); closeModalById("cell-modal"); renderWeek();
+  };
+
+  // Модалка текстовой резервной копии
+  document.getElementById("btn-backup-text").onclick = () => {
+    document.getElementById("backup-title").textContent = "Резервная копия текстом (JSON)";
+    document.getElementById("backup-sub").textContent = "Скопируйте JSON для сохранения или вставьте копию для восстановления";
+    document.getElementById("backup-json-pane").style.display = "block";
+    document.getElementById("backup-print-pane").style.display = "none";
+    document.getElementById("backup-json-text").value = JSON.stringify(buildExportPayload(), null, 2);
+    openModalById("backup-modal");
+  };
+  document.getElementById("btn-copy-json-text").onclick = () => { copyWithFallback(document.getElementById("backup-json-text").value, "JSON резервной копии скопирован"); TG.haptic("notify", "success"); };
+  document.getElementById("btn-restore-json-text").onclick = () => {
+    try { const cnt = applyImportedObject(JSON.parse(document.getElementById("backup-json-text").value)); closeModalById("backup-modal"); TG.haptic("notify", "success"); toast(`Восстановлено дней: ${cnt}`); }
+    catch { toast("Не удалось прочитать JSON. Проверьте вставленный текст."); }
+  };
+  document.getElementById("backup-close").onclick = () => closeModalById("backup-modal");
+  document.getElementById("backup-done").onclick = () => closeModalById("backup-modal");
+  document.getElementById("backup-modal").onclick = e => { if (e.target.id === "backup-modal") closeModalById("backup-modal"); };
+
+  // Настройки и экспорт
+  ["opt-name","opt-custom-16","opt-custom-17","opt-meds-label"].forEach(id => {
+    document.getElementById(id).oninput = e => {
+      if (id === "opt-name") state.settings.name = e.target.value;
+      if (id === "opt-custom-16") state.settings.custom16 = e.target.value;
+      if (id === "opt-custom-17") state.settings.custom17 = e.target.value;
+      if (id === "opt-meds-label") state.settings.medsLabel = e.target.value;
+      markMetaDirty(); document.getElementById("summary-preview").textContent = buildTextSummary();
+    };
+  });
+  document.getElementById("opt-theme").onchange = e => { state.settings.theme = e.target.value; applyTheme(); TG.haptic("selection"); markMetaDirty(); renderAll(); };
+  document.getElementById("opt-ext").onchange = e => { state.settings.showExtended = e.target.checked; TG.haptic("selection"); markMetaDirty(); };
+  document.getElementById("btn-export-json").onclick = () => { if (downloadFile(`srm-cmu-diary-${todayISO()}.json`, JSON.stringify(buildExportPayload(), null, 2), "application/json")) { TG.haptic("notify", "success"); toast("Резервная копия JSON скачана"); } };
+  document.getElementById("btn-import-json").onclick = () => document.getElementById("file-import").click();
+  document.getElementById("file-import").onchange = e => {
+    const file = e.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try { const cnt = applyImportedObject(JSON.parse(String(reader.result))); TG.haptic("notify", "success"); toast(`Загружено дней: ${cnt}`); }
+      catch { toast("Не удалось прочитать файл JSON"); }
+      e.target.value = "";
+    };
+    reader.readAsText(file, "utf-8");
+  };
+  document.getElementById("btn-export-csv").onclick = exportCSV;
+  document.getElementById("btn-load-demo").onclick = loadDemo;
+
+  let clearArmed = false, clearTimer = null;
+  document.getElementById("btn-clear-all").onclick = e => {
+    if (TG.showConfirm("Удалить все сохранённые записи и сбросить настройки? Это действие нельзя отменить.", ok => { if (ok) clearAllData(); })) return;
+    if (!clearArmed) {
+      clearArmed = true; e.target.textContent = "Точно удалить все?"; TG.haptic("notify", "warning");
+      clearTimer = setTimeout(() => { clearArmed = false; e.target.textContent = "Очистить все записи"; }, 4000); return;
+    }
+    if (clearTimer) { clearTimeout(clearTimer); clearTimer = null; }
+    clearArmed = false; e.target.textContent = "Очистить все записи"; clearAllData();
+  };
+  document.getElementById("btn-copy-summary").onclick = () => { copyWithFallback(buildTextSummary(), "Сводка скопирована"); TG.haptic("notify", "success"); };
+
+  // Инициализация
+  TG.init();
+  loadLocalCache();
+  applyTheme();
+  renderAll();
+  initCloudSync();
+})();
+</script>
+</body>
+</html>
+```
+
